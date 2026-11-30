@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.33.0 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.33.1 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -480,3 +480,6 @@ En el lobby, el anfitrión elige **¿A qué jugamos?**: 🎨 Garabato, ✋ Basta
 
 ## v1.33.0: primero sacar de la cárcel
 - **🔓 Regla nueva "Primero sacar de la cárcel"** (activada por defecto): si con el mismo número (los pares, o el 5 con un dado) puedes sacar fichas de la cárcel o comerte a alguien, es obligatorio sacar las fichas y nadie te puede soplar por no comer. Si no hay a quién comer, se juega como siempre. Con un dado, el 5 ya no ofrece robar el cielo en lugar de salir.
+
+## v1.33.1: ONE cambia los puestos en cada partida
+- **🔀 ONE:** en cada partida se mezcla el orden de los jugadores y quién empieza, sin repetir el orden de la partida anterior. Con 2 jugadores se turnan para empezar. Al comenzar, el chat muestra el orden, por ejemplo "Ana → Pedro → Miguel → Laura".

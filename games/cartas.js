@@ -99,7 +99,14 @@ module.exports = function createCartas(h) {
 
   function start(room) {
     const wanted = room.settings.cartasPlayers || MAX_SEATS;
-    const ids = room.order.filter((id) => room.players.get(id)?.connected).slice(0, Math.min(wanted, MAX_SEATS));
+    const chosen = room.order.filter((id) => room.players.get(id)?.connected).slice(0, Math.min(wanted, MAX_SEATS));
+    // 🔀 Cada partida los puestos (y quien empieza) se mezclan, sin repetir el orden anterior.
+    let ids = shuffle(chosen);
+    const last = room.cartasLastOrder || [];
+    const same = (a) => a.length === last.length && a.every((id, i) => id === last[i]);
+    for (let k = 0; k < 10 && chosen.length > 1 && same(ids); k++) ids = shuffle(chosen);
+    if (chosen.length === 2 && last.length === 2 && ids[0] === last[0]) ids = [ids[1], ids[0]]; // con 2, se turnan para empezar
+    room.cartasLastOrder = ids;
     room.phase = 'cartas';
     room.cartas = {
       rules: new Set(room.settings.cartasRules),
@@ -127,7 +134,8 @@ module.exports = function createCartas(h) {
     c.discard.push(first);
     c.color = first.color;
     const watchers = room.order.length - ids.length;
-    systemMsg(room, `🃏 ¡Comienza ONE! ${ids.length} jugadores, 7 cartas cada uno.${watchers > 0 ? ' Los demás miran la partida.' : ''}`, 'success');
+    const order = ids.map((id) => room.players.get(id)?.name || 'Jugador').join(' → ');
+    systemMsg(room, `🃏 ¡Comienza ONE! ${ids.length} jugadores, 7 cartas cada uno. Orden de esta partida: ${order}.${watchers > 0 ? ' Los demás miran la partida.' : ''}`, 'success');
     beginTurn(room);
   }
 
