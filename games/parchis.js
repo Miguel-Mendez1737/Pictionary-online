@@ -50,6 +50,7 @@ const RULES = [
   { id: 'threeCrown', label: 'Tres pares sacan una ficha', desc: 'Con tres 6 o tres pares seguidos coronas la ficha que elijas (reemplaza a "Tres seguidos: a la cárcel").', def: false },
   { id: 'pataPerro', label: 'Pata de perro 🐾', desc: '2 dados: si sacas 2 y 1, en lugar de avanzar retrocedes 3 casillas. También se puede retroceder desde la salida (la ficha queda detrás de ella) y, si con una o varias patas de perro llega a la entrada de su cielo, puede coronar.', def: true },
   { id: 'pataSplit', label: 'Pata de perro repartida', desc: 'Con la pata de perro puedes retroceder 2 con una ficha y 1 con otra, o los 3 con la misma ficha.', def: true },
+  { id: 'releaseFirst', label: 'Primero sacar de la cárcel', desc: 'Si con el mismo número puedes sacar fichas de la cárcel o comerte a alguien, es obligatorio sacar las fichas. Por no comer nadie te puede soplar.', def: true },
   { id: 'soplar', label: 'Soplar', desc: 'Si alguien pudo comer (con un dado o con la suma) y no lo hizo, los demás pueden tocar 🌬️ Soplar antes de que tire el siguiente jugador: la app lo revisa y, si es cierto, esa ficha se va a la cárcel.', def: false },
   { id: 'oneSum', label: 'Una ficha: mueve la suma', desc: '2 dados: si solo tienes una ficha corriendo por el tablero, mueves la suma de los dos dados de corrido (no puedes comer con un solo dado). Si la suma no cabe, puedes usar un dado.', def: true },
   { id: 'robarCielo', label: 'Robar cielo', desc: 'Si al pasar por la entrada de un rival el número da exacto para caer sobre una ficha suya en su pasillo, entras, te la comes y coronas por ese mismo cielo. Mientras el ladrón siga en ese pasillo, el dueño o cualquier otro jugador con el número exacto se lo puede comer.', def: false }
@@ -263,7 +264,8 @@ module.exports = function createParchis(h) {
           const capture = has(room, 'exitCapture') ? rivals : occ.length >= 2 ? rivals.slice(-1) : [];
           const exitMove = { piece: jail, from: -1, to: 0, lane: null, capture: capture.map((o) => ref(room, o)), kind: 'exit' };
           // Salir es obligatorio, salvo que con ese 5 se pueda robar el cielo: el jugador elige.
-          const steals = has(room, 'robarCielo') ? legalMoves(room, seat, amount, { bonus: true }).filter((m) => m.kind === 'steal') : [];
+          // Con "Primero sacar de la cárcel" no se ofrece robar el cielo en lugar de salir.
+          const steals = has(room, 'robarCielo') && !has(room, 'releaseFirst') ? legalMoves(room, seat, amount, { bonus: true }).filter((m) => m.kind === 'steal') : [];
           return [exitMove, ...steals];
         }
       }
@@ -427,6 +429,13 @@ module.exports = function createParchis(h) {
     p.legal = legalAll(room, seat);
     if (pairWithJail) {
       seat.pieces.forEach((s, i) => { if (s === -1) p.legal.push({ piece: i, from: -1, to: 0, lane: null, capture: [], kind: 'release', die: 0 }); });
+      // 🔓 Primero sacar de la cárcel: si con ese par también podía comer, sacar las fichas es obligatorio.
+      const couldEat = p.legal.some((m) => m.kind !== 'release' && m.capture.length)
+        || legalMoves(room, seat, p.roll[0] + p.roll[1]).some((m) => m.capture.length);
+      if (has(room, 'releaseFirst') && couldEat) {
+        p.legal = p.legal.filter((m) => m.kind === 'release');
+        log(room, `🔓 ${name} sacó pares (${shown}): primero saca sus fichas de la cárcel, aunque podía comer.`);
+      }
     }
     if (!p.legal.length) {
       const jailed = allInJail(seat, goal);
