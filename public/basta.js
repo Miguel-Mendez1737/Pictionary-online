@@ -22,7 +22,7 @@ window.BastaGame = function BastaGame(ctx) {
     lastBeep: null
   };
 
-  const LETTERS = 'ABCDEFGHIJLMNOPRSTUV';
+  const LETTERS = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
   const strip = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   const values = () => ui.inputs.map((i) => i.value.trim());
 

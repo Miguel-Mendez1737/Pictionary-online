@@ -33,7 +33,9 @@ const MAX_CATS = 8;
 const ROUND_OPTIONS = [3, 5, 7, 10];
 const TIME_OPTIONS = [60, 90, 120, 180];
 // Letras con suficientes palabras en español (sin K, Ñ, Q, W, X, Y, Z).
-const LETTERS = 'ABCDEFGHIJLMNOPRSTUV'.split('');
+// Todas las letras del abecedario (también las difíciles: K, Ñ, Q, W, X, Y, Z).
+// No se repite ninguna hasta que hayan salido todas.
+const LETTERS = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
 
 const LETTER_MS = 3200 / SPEED;    // animación de la letra
 const STOP_MS = 3000 / SPEED;      // cuenta regresiva después de "¡Basta!"
@@ -171,6 +173,12 @@ module.exports = function createBasta(h) {
   //              unknown (la app no la reconoce; la mayoría puede aprobarla con 👍)
   const VALID = new Set(['ok', 'verified', 'approved', 'unverified']);
 
+  // ¿La respuesta empieza con la letra? La Ñ se revisa en el texto original
+  // (al quitar tildes, "ñandú" quedaría como "nandu").
+  const startsWith = (text, key, letter) => (letter === 'ñ'
+    ? String(text).trim().toLowerCase().normalize('NFC').startsWith('ñ')
+    : key[0] === letter);
+
   function score(room) {
     const b = room.basta;
     const letter = b.letter.toLowerCase();
@@ -190,7 +198,7 @@ module.exports = function createBasta(h) {
         const downs = [...votes.values()].filter((v) => v === 'down').length;
         let status;
         if (!key) status = 'empty';
-        else if (key.replace(/ /g, '').length < 2 || key[0] !== letter) status = 'letter';
+        else if (key.replace(/ /g, '').length < 2 || !startsWith(text, key, letter)) status = 'letter';
         else if (downs >= needed) status = 'rejected';
         // Lo que la app rechaza sola se rescata con un solo 👍 de otro jugador (siempre tiene reversa).
         else if (strict && WORDS.gibberish(text)) status = ups >= 1 ? 'approved' : 'invalid';

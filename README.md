@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.33.1 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.34.0 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -483,3 +483,6 @@ En el lobby, el anfitrión elige **¿A qué jugamos?**: 🎨 Garabato, ✋ Basta
 
 ## v1.33.1: ONE cambia los puestos en cada partida
 - **🔀 ONE:** en cada partida se mezcla el orden de los jugadores y quién empieza, sin repetir el orden de la partida anterior. Con 2 jugadores se turnan para empezar. Al comenzar, el chat muestra el orden, por ejemplo "Ana → Pedro → Miguel → Laura".
+
+## v1.34.0: Basta con todas las letras
+- **🔤 Basta / Stop:** ahora salen las 27 letras del abecedario. Antes no salían K, Ñ, Q, W, X, Y ni Z. No se repite ninguna letra hasta que hayan salido todas. Con la Ñ, la respuesta tiene que empezar con Ñ (por ejemplo "Ñandú").
