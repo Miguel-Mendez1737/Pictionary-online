@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.34.0 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.35.0 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -486,3 +486,12 @@ En el lobby, el anfitrión elige **¿A qué jugamos?**: 🎨 Garabato, ✋ Basta
 
 ## v1.34.0: Basta con todas las letras
 - **🔤 Basta / Stop:** ahora salen las 27 letras del abecedario. Antes no salían K, Ñ, Q, W, X, Y ni Z. No se repite ninguna letra hasta que hayan salido todas. Con la Ñ, la respuesta tiene que empezar con Ñ (por ejemplo "Ñandú").
+
+## v1.35.0: 🎄 Navidad
+- **Diseño navideño automático** del 1 de diciembre al 6 de enero. Se puede forzar con `?navidad=1` o quitar con `?navidad=0` en la dirección.
+  - **Portada:** guirnalda de luces que titilan, nieve que cae, gorro de Papá Noel sobre la "G" y el letrero "Feliz Navidad".
+  - **Tablero de Parchís:**
+    - borde de bastón de caramelo, copos de nieve y seguros con estrella;
+    - en cada cárcel una corona con moño y una figura distinta: muñeco de nieve, jengibre, Papá Noel, reno, duende, Mamá Noel, campanas, media, bastón y regalo (hasta 10 jugadores);
+    - en el centro, Papá Noel en su trineo con los renos en un cielo nocturno.
+- **Elegir ficha** (todo el año): en el lobby del Parchís cada jugador elige la forma de su ficha: clásica, bola de árbol, regalo, gorro, arbolito, copo de nieve, bastón o media. Va en el color del jugador. En Navidad viene marcado el arbolito y el resto del año la clásica.
