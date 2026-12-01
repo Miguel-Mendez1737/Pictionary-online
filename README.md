@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.35.2 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.35.3 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -503,3 +503,6 @@ En el lobby, el anfitrión elige **¿A qué jugamos?**: 🎨 Garabato, ✋ Basta
 - Los fuegos artificiales salen **sobre el tablero del Parchís** cuando el ganador corona su última ficha. Si alguien gana porque los demás salieron, no salen.
 - **Varios colores:** cada cohete es de un color, y las explosiones son de uno, de dos o de muchos colores mezclados.
 - La celebración dura 6,5 segundos antes de mostrar el podio.
+
+## v1.35.3: pata de perro hasta la entrada del cielo
+- **🐾 Pata de perro:** una ficha que retrocede desde su salida ya no corona de una vez al llegar a su cielo. Llega a la **entrada de su cielo** (5 casillas antes de la salida), o más atrás si el número se pasa, y desde ahí **sigue normal**: entra por su pasillo y corona con el número exacto.

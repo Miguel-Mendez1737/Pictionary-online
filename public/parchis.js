@@ -505,7 +505,7 @@ window.ParchisGame = function ParchisGame(ctx) {
     if (p.stage === 'crown') return '👑 ¡Tres seguidos! Toca la ficha que quieres coronar.';
     if (p.stage === 'bonus') return moves.length > 1 ? `🎁 Premio: elige una ficha para avanzar ${p.bonusAmount}.` : `🎁 Premio: avanzas ${p.bonusAmount}…`;
     if (p.stage === 'move' && p.legal.some((m) => m.kind === 'back')) {
-      const crown = p.legal.some((m) => m.kind === 'back' && m.to >= G.goal) ? ' ☁️ ¡Una ficha puede coronar retrocediendo!' : '';
+      const crown = p.legal.some((m) => m.kind === 'back' && m.from <= 0 && m.to > G.lastTrack - 6) ? ' ☁️ ¡Una ficha puede llegar a la entrada de su cielo!' : '';
       if (p.pending.length === 2) return `🐾 ¡Pata de perro! Toca un dado (2 o 1) y la ficha que retrocede: repártelo en dos fichas o usa los dos con la misma.${crown}`;
       return p.legal.length > 1 ? `🐾 ¡Pata de perro! Toca la ficha que retrocede ${p.pending[0]}.${crown}` : `🐾 ¡Pata de perro! Tu ficha retrocede ${p.pending[0]}…`;
     }
