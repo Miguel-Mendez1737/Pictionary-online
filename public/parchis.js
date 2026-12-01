@@ -213,9 +213,26 @@ window.ParchisGame = function ParchisGame(ctx) {
       board.append(svg('polygon', { points: pts(tri), fill: ARM_COLORS[a], stroke: '#fff', 'stroke-width': 0.06 }));
     }
     const XMAS_GOAL = document.documentElement.classList.contains('navidad');
-    const goal = svg('text', { x: G.C[0], y: G.C[1] + (XMAS_GOAL ? 0.55 : 0.35), 'font-size': XMAS_GOAL ? 1.5 : 0.9, 'text-anchor': 'middle' });
-    goal.textContent = XMAS ? '🎄' : '☁️';
-    board.append(goal);
+    if (XMAS_GOAL) {
+      // 🎅 Cielo navideño: noche estrellada con Papá Noel en su trineo y los renos.
+      const [cx, cy] = G.C;
+      const r = Math.min(G.ap * 0.82, 1.6);
+      const sky = svg('g', { transform: `translate(${cx} ${cy}) scale(${r / 1.3})` });
+      sky.innerHTML = '<circle r="1.3" fill="#16264a" stroke="#d4af37" stroke-width=".07"/>'
+        + '<circle cx=".62" cy="-.68" r=".26" fill="#fff6d6"/><circle cx=".72" cy="-.74" r=".22" fill="#16264a"/>'
+        + '<g fill="#fff"><circle cx="-.7" cy="-.6" r=".035"/><circle cx="-.2" cy="-.95" r=".03"/><circle cx=".2" cy="-.5" r=".03"/><circle cx="-.95" cy=".1" r=".03"/><circle cx=".9" cy=".2" r=".035"/><circle cx="-.4" cy=".85" r=".03"/><circle cx=".45" cy=".9" r=".03"/></g>'
+        + '<path d="M-1.05 .5 Q0 .15 1.05 -.05" stroke="#fff" stroke-width=".03" fill="none" stroke-dasharray=".06 .08" opacity=".6"/>'
+        + '<text x="-.55" y=".38" font-size=".5" text-anchor="middle">🦌</text>'
+        + '<text x="-.05" y=".26" font-size=".5" text-anchor="middle">🦌</text>'
+        + '<text x=".58" y=".22" font-size=".62" text-anchor="middle">🛷</text>'
+        + '<text x=".58" y="-.02" font-size=".46" text-anchor="middle">🎅</text>'
+        + '<path d="M-.3 .2 Q-.05 .05 .3 .05" stroke="#d4af37" stroke-width=".025" fill="none"/>';
+      board.append(sky);
+    } else {
+      const goal = svg('text', { x: G.C[0], y: G.C[1] + 0.35, 'font-size': 0.9, 'text-anchor': 'middle' });
+      goal.textContent = '☁️';
+      board.append(goal);
+    }
 
     ui.layer = svg('g', { class: 'pc-layer' });
     board.append(ui.layer);
