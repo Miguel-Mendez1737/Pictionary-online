@@ -33,6 +33,24 @@ const COLORS = [
   { name: 'Gris', hex: '#495057' }
 ];
 const SEAT_ARMS_4 = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
+// 🎄 Forma de las fichas: cada jugador elige la suya en el lobby.
+const STYLES = [
+  { id: 'clasica', name: 'Clásica' },
+  { id: 'bola', name: 'Bola de árbol' },
+  { id: 'regalo', name: 'Regalo' },
+  { id: 'gorro', name: 'Gorro' },
+  { id: 'arbol', name: 'Arbolito' },
+  { id: 'copo', name: 'Copo de nieve' },
+  { id: 'baston', name: 'Bastón' },
+  { id: 'media', name: 'Media' }
+];
+// Temporada navideña: del 1 de diciembre al 6 de enero (hora de Colombia).
+function isChristmas(now = new Date()) {
+  const d = new Date(now.getTime() - 5 * 3600 * 1000);
+  const m = d.getUTCMonth(); const day = d.getUTCDate();
+  return m === 11 || (m === 0 && day <= 6);
+}
+const defaultStyle = () => (isChristmas() ? 4 : 0);
 
 // Reglas que el anfitrión puede activar o desactivar.
 const RULES = [
@@ -192,11 +210,27 @@ module.exports = function createParchis(h) {
       seat.colorIdx = free;
       used.add(free);
     });
+    // Forma de ficha que eligió cada jugador (o la de la temporada).
+    const styles = room.parchisStyles || {};
+    p.seats.forEach((seat) => {
+      const st = styles[seat.id];
+      seat.style = Number.isInteger(st) && st >= 0 && st < STYLES.length ? st : defaultStyle();
+    });
     const spare = [...COLORS.keys()].filter((k) => !used.has(k));
     p.armColors = Array.from({ length: p.board.arms }, (_, a) => {
       const seat = p.seats.find((s) => s.arm === a);
       return seat ? COLORS[seat.colorIdx].hex : COLORS[spare.shift() ?? a].hex;
     });
+  }
+
+  // El jugador eligió la forma de su ficha en el lobby.
+  function chooseStyle(room, player, idx) {
+    if (room.phase !== 'lobby') return { ok: false };
+    const k = Number(idx);
+    if (!Number.isInteger(k) || k < 0 || k >= STYLES.length) return { ok: false };
+    room.parchisStyles = room.parchisStyles || {};
+    room.parchisStyles[player.id] = k;
+    return { ok: true };
   }
 
   // El jugador eligió (o quitó) su color en el lobby.
@@ -787,7 +821,7 @@ module.exports = function createParchis(h) {
       dice: p.dice,
       pieceCount: p.pieceCount,
       rules: [...p.rules],
-      seats: p.seats.map((s) => ({ id: s.id, arm: s.arm, color: COLORS[s.colorIdx], pieces: s.pieces, lanes: s.lanes, gone: s.gone })),
+      seats: p.seats.map((s) => ({ id: s.id, arm: s.arm, color: COLORS[s.colorIdx], style: STYLES[s.style || 0].id, pieces: s.pieces, lanes: s.lanes, gone: s.gone })),
       armColors: p.armColors,
       turn: p.turn,
       turnId: p.seats[p.turn]?.id,
@@ -844,7 +878,7 @@ module.exports = function createParchis(h) {
   }
 
   return {
-    MAX_SEATS, COLORS, RULES, PIECE_OPTIONS, DICE_OPTIONS,
+    MAX_SEATS, COLORS, RULES, PIECE_OPTIONS, DICE_OPTIONS, STYLES, isChristmas, defaultStyle, chooseStyle,
     defaults, applySettings, start, view, onRoll, onMove, onDisconnect, onLeave, onSoplar, chooseColor
   };
 };

@@ -27,8 +27,10 @@
     lastDrawerId: null
   };
 
-  // 🎄 Temporada navideña (vista previa con ?navidad=1).
-  const NAVIDAD = /[?&]navidad=1/.test(location.search);
+  // 🎄 Temporada navideña: del 1 de diciembre al 6 de enero (se puede forzar con ?navidad=1 o quitar con ?navidad=0).
+  const today = new Date();
+  const NAVIDAD = /[?&]navidad=1/.test(location.search)
+    || (!/[?&]navidad=0/.test(location.search) && (today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)));
   if (NAVIDAD) document.documentElement.classList.add('navidad');
 
   const storage = {
@@ -1246,6 +1248,24 @@
       b.addEventListener('click', () => { vibrate(10); socket.emit('parchis:color', mine ? null : k); });
       colorsBox.append(b);
     });
+
+    // 🎄 Cada jugador elige la forma de su ficha (se ve en su color).
+    const stylesBox = $('#parchis-styles');
+    if (stylesBox && info.styles && window.parchisPieceSVG) {
+      stylesBox.innerHTML = '';
+      const myStyle = (room.parchisStyles || {})[state.me];
+      const current = Number.isInteger(myStyle) ? myStyle : info.defaultStyle || 0;
+      const myHex = Number.isInteger(chosen[state.me]) ? info.colors[chosen[state.me]].hex : '#f5b700';
+      info.styles.forEach((stl, k) => {
+        const b = el('button', `style-choice${k === current ? ' mine' : ''}`);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(k === current));
+        b.innerHTML = `<svg viewBox="-.6 -.65 1.2 1.2" aria-hidden="true">${window.parchisPieceSVG(stl.id, myHex).replace(/filter="[^"]*"/g, "")}</svg>`;
+        b.append(el('span', null, stl.name));
+        b.addEventListener('click', () => { vibrate(10); socket.emit('parchis:style', k); });
+        stylesBox.append(b);
+      });
+    }
 
     // Quiénes juegan (y con qué color): igual que lo asigna el servidor
     const seatsBox = $('#parchis-seats');

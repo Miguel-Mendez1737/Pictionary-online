@@ -1,3 +1,19 @@
+// ─── Formas de las fichas (las usa el tablero y el selector del lobby) ───
+// Cada una mide más o menos lo mismo (radio ~0,4) y va en el color del jugador.
+window.parchisPieceSVG = function parchisPieceSVG(style, hex) {
+  const sh = 'filter="url(#pc-shadow)"';
+  switch (style) {
+    case 'bola': return `<circle cy="-.53" r=".09" fill="none" stroke="#c9a227" stroke-width=".05"/><rect x="-.13" y="-.48" width=".26" height=".13" rx=".03" fill="#d4af37"/><circle r=".38" fill="${hex}" stroke="#d4af37" stroke-width=".05" ${sh}/><path d="M-.36 .04 Q0 .16 .36 .04" fill="none" stroke="rgba(255,255,255,.75)" stroke-width=".07"/><circle cx="-.13" cy="-.15" r=".1" fill="rgba(255,255,255,.6)"/>`;
+    case 'regalo': return `<rect x="-.34" y="-.22" width=".68" height=".56" rx=".06" fill="${hex}" stroke="#fff" stroke-width=".04" ${sh}/><rect x="-.4" y="-.34" width=".8" height=".17" rx=".05" fill="${hex}" stroke="#fff" stroke-width=".04"/><rect x="-.065" y="-.34" width=".13" height=".68" fill="#ffd84d"/><path d="M0 -.34 C-.28 -.62 -.4 -.34 0 -.34 C.28 -.62 .4 -.34 0 -.34" fill="none" stroke="#ffd84d" stroke-width=".08"/>`;
+    case 'gorro': return `<path d="M-.4 .2 Q-.2 -.42 .22 -.44 Q.46 -.3 .42 -.06 L.3 .2 Z" fill="${hex}" ${sh}/><circle cx=".42" cy="-.06" r=".11" fill="#fff" stroke="#c9ccd6" stroke-width=".03"/><rect x="-.46" y=".12" width=".9" height=".2" rx=".1" fill="#fff" stroke="#c9ccd6" stroke-width=".03"/>`;
+    case 'arbol': return `<path d="M0 -.5 L.28 -.1 L.16 -.1 L.38 .22 L-.38 .22 L-.16 -.1 L-.28 -.1 Z" fill="${hex}" stroke="#fff" stroke-width=".045" stroke-linejoin="round" ${sh}/><rect x="-.07" y=".22" width=".14" height=".14" fill="#8d5524"/><circle cy="-.52" r=".08" fill="#ffd84d" stroke="#c9a227" stroke-width=".02"/><g fill="#fff"><circle cx="-.1" cy="0" r=".04"/><circle cx=".12" cy=".12" r=".04"/><circle cx=".04" cy="-.2" r=".04"/></g>`;
+    case 'baston': return `<g ${sh}><path d="M.12 .42 L.12 -.18 Q.12 -.44 -.1 -.44 Q-.3 -.44 -.3 -.24" stroke="rgba(0,0,0,.25)" stroke-width=".26" fill="none" stroke-linecap="round"/><path d="M.12 .42 L.12 -.18 Q.12 -.44 -.1 -.44 Q-.3 -.44 -.3 -.24" stroke="#fff" stroke-width=".2" fill="none" stroke-linecap="round"/><path d="M.12 .42 L.12 -.18 Q.12 -.44 -.1 -.44 Q-.3 -.44 -.3 -.24" stroke="${hex}" stroke-width=".2" fill="none" stroke-linecap="round" stroke-dasharray=".1 .1"/></g>`;
+    case 'media': return `<path d="M-.16 -.4 L.18 -.4 L.18 .08 L.36 .22 Q.42 .4 .24 .42 L-.06 .42 Q-.22 .4 -.2 .22 Z" fill="${hex}" stroke="#fff" stroke-width=".04" ${sh}/><rect x="-.22" y="-.48" width=".46" height=".17" rx=".06" fill="#fff" stroke="#c9ccd6" stroke-width=".03"/><circle cx=".2" cy=".3" r=".05" fill="#fff" opacity=".8"/>`;
+    case 'copo': return `<circle r=".4" fill="${hex}" stroke="#fff" stroke-width=".05" ${sh}/><g stroke="#fff" stroke-width=".06" stroke-linecap="round"><path d="M0 -.26 V.26 M-.22 -.13 L.22 .13 M-.22 .13 L.22 -.13"/></g>`;
+    default: return `<circle r=".38" fill="${hex}" stroke="#fff" stroke-width=".08" ${sh}/><circle r=".17" cy="-.06" fill="rgba(255,255,255,.45)"/>`;
+  }
+};
+
 // ─── 🎲 Parchís / Parqués: tablero SVG, dados y fichas ──────────────────────
 // Hasta 4 jugadores: tablero clásico (4 brazos de 3×8 alrededor del cielo).
 // De 5 a 10: un brazo por jugador alrededor de un cielo con tantos lados como
@@ -136,11 +152,20 @@ window.ParchisGame = function ParchisGame(ctx) {
         board.append(svg('circle', { cx: h.center[0], cy: h.center[1], r: h.r + 0.25, fill: ARM_COLORS[a] }));
         board.append(svg('circle', { cx: h.center[0], cy: h.center[1], r: h.r - 0.3, fill: '#fff', opacity: 0.92 }));
       }
-      if (XMAS) { // figura navideña de fondo: muñeco de nieve, jengibre, Papá Noel y reno
-        const kind = a % 4;
+      if (XMAS) { // figura navideña de fondo (muñeco de nieve, jengibre, Papá Noel, reno, duende…)
+        // Hasta 10 cárceles, cada una con una figura distinta.
+        const FIGURES = ['☃️', 'jengibre', '🎅', '🦌', '🧝', '🤶', '🔔', '🧦', 'baston', '🎁'];
+        const kind = FIGURES[a % FIGURES.length];
         const [cx, cy] = h.center;
         const sz = h.r * 1.15;
-        if (kind === 1) {
+        if (kind === 'baston') {
+          // 🍭 Bastón de caramelo (dibujado: no existe como emoji)
+          const cane = svg('g', { transform: `translate(${cx} ${cy}) scale(${sz / 2.2})`, opacity: 0.45 });
+          const d = 'M.25 .95 L.25 -.45 Q.25 -.9 -.1 -.9 Q-.45 -.9 -.45 -.55';
+          cane.innerHTML = `<path d="${d}" stroke="#fff" stroke-width=".3" fill="none" stroke-linecap="round"/>`
+            + `<path d="${d}" stroke="#d62f2f" stroke-width=".3" fill="none" stroke-linecap="round" stroke-dasharray=".16 .16"/>`;
+          board.append(cane);
+        } else if (kind === 'jengibre') {
           // 🍪 Muñeco de jengibre (dibujado: no existe como emoji)
           const gb = svg('g', { transform: `translate(${cx} ${cy}) scale(${sz / 2.2})`, opacity: 0.42 });
           gb.innerHTML = '<circle cx="0" cy="-.62" r=".38" fill="#b86b2d"/>'
@@ -151,7 +176,7 @@ window.ParchisGame = function ParchisGame(ctx) {
           board.append(gb);
         } else {
           const fig = svg('text', { x: cx, y: cy + sz * 0.36, 'font-size': sz, 'text-anchor': 'middle', opacity: 0.42 });
-          fig.textContent = kind === 0 ? '☃️' : kind === 2 ? '🎅' : '🦌';
+          fig.textContent = kind;
           board.append(fig);
         }
       }
@@ -259,19 +284,10 @@ window.ParchisGame = function ParchisGame(ctx) {
         let g = ui.pieces.get(id);
         if (!g) {
           g = svg('g', { class: 'pc' });
-          const xmas = document.documentElement.classList.contains('navidad');
-          g.append(
-            svg('circle', { class: 'pc-ring', r: 0.62 }),
-            // 🎄 En navidad las fichas son bolas de árbol: tapa dorada y gancho.
-            ...(xmas ? [
-              svg('circle', { class: 'pc-hook', r: 0.09, cy: -0.53, fill: 'none', stroke: '#c9a227', 'stroke-width': 0.05 }),
-              svg('rect', { class: 'pc-cap', x: -0.13, y: -0.48, width: 0.26, height: 0.13, rx: 0.03, fill: '#d4af37' })
-            ] : []),
-            svg('circle', { class: 'pc-body', r: 0.38, fill: seat.color.hex, filter: 'url(#pc-shadow)' }),
-            ...(xmas ? [svg('path', { class: 'pc-band', d: 'M-.36 .04 Q0 .16 .36 .04', fill: 'none', stroke: 'rgba(255,255,255,.75)', 'stroke-width': 0.07 })] : []),
-            svg('circle', { class: 'pc-shine', r: xmas ? 0.1 : 0.17, cx: xmas ? -0.13 : 0, cy: xmas ? -0.15 : -0.06, fill: 'rgba(255,255,255,.6)' }),
-            svg('circle', { class: 'pc-hit', r: 0.6, fill: 'transparent' })
-          );
+          g.append(svg('circle', { class: 'pc-ring', r: 0.62 }));
+          const shape = svg('g', { class: 'pc-shape' });
+          shape.innerHTML = window.parchisPieceSVG(seat.style, seat.color.hex);
+          g.append(shape, svg('circle', { class: 'pc-hit', r: 0.6, fill: 'transparent' }));
           g.addEventListener('click', () => {
             if (!g.classList.contains('can-move') || !g._move) return;
             const m = g._move;

@@ -367,6 +367,7 @@ function snapshotFor(room, playerId) {
     lastTurn: room.phase === 'reveal' ? room.lastTurn : null,
     privacy: room.privacy || null,
     parchisColors: room.parchisColors || {},
+    parchisStyles: room.parchisStyles || {},
     ranking: room.phase === 'gameOver' ? ranking(room) : null,
     resultTitle: room.phase === 'gameOver' ? room.resultTitle : null,
     basta: room.phase === 'basta' ? basta.view(room, playerId) : null,
@@ -709,6 +710,7 @@ function removePlayer(room, playerId) {
   room.order = room.order.filter((id) => id !== playerId);
   room.drawnThisRound.delete(playerId);
   if (room.parchisColors) delete room.parchisColors[playerId];
+  if (room.parchisStyles) delete room.parchisStyles[playerId];
   if (room.phase === 'parchis') parchis.onLeave(room, playerId);
   if (room.phase === 'cartas') cartas.onLeave(room, playerId);
 
@@ -811,7 +813,8 @@ io.on('connection', (socket) => {
       ok: true, id: key, room: code, themes: THEME_LIST, roundOptions: ROUND_OPTIONS, turnSeconds: TURN_SECONDS, timeOptions: TIME_OPTIONS,
       games: GAMES,
       basta: { categories: basta.CATEGORIES, roundOptions: basta.ROUND_OPTIONS, timeOptions: basta.TIME_OPTIONS, minCats: basta.MIN_CATS, maxCats: basta.MAX_CATS },
-      parchis: { maxSeats: parchis.MAX_SEATS, colors: parchis.COLORS, rules: parchis.RULES, pieceOptions: parchis.PIECE_OPTIONS },
+      parchis: { maxSeats: parchis.MAX_SEATS, colors: parchis.COLORS, rules: parchis.RULES, pieceOptions: parchis.PIECE_OPTIONS, styles: parchis.STYLES, defaultStyle: parchis.defaultStyle() },
+      navidad: parchis.isChristmas(),
       trivia: { categories: trivia.CATEGORIES, countOptions: trivia.COUNT_OPTIONS, timeOptions: trivia.TIME_OPTIONS, flags: trivia.FLAGS },
       cartas: { maxSeats: cartas.MAX_SEATS, rules: cartas.RULES }
     });
@@ -937,6 +940,11 @@ io.on('connection', (socket) => {
     const res = parchis.chooseColor(room, player, idx === null ? null : idx);
     if (!res.ok && res.text) socket.emit('chat:system', { text: res.text, kind: 'warn' });
     syncRoom(room);
+  });
+  socket.on('parchis:style', (idx) => {
+    const { room, player } = getCtx();
+    if (!player) return;
+    if (parchis.chooseStyle(room, player, idx).ok) syncRoom(room);
   });
   socket.on('parchis:soplar', () => {
     const { room, player } = getCtx();

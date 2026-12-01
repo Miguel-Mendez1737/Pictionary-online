@@ -1341,8 +1341,13 @@ body.is-landscape .tool span { display: none; }
 .pc { transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); cursor: default; }
 .pc .pc-body { stroke: #fff; stroke-width: .08; }
 .pc .pc-ring { fill: none; stroke: none; }
-.pc.small .pc-body, .pc.small .pc-shine, .pc.small .pc-ring, .pc.small .pc-cap, .pc.small .pc-hook, .pc.small .pc-band { transform: scale(.6); }
-html.navidad .pc .pc-body { stroke: #d4af37; stroke-width: .05; }
+.pc.small .pc-shape, .pc.small .pc-ring { transform: scale(.6); }
+.pc.can-move .pc-shape { animation: pc-bounce .7s ease-in-out infinite; }
+/* Selector de ficha en el lobby */
+.style-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.style-choice { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--surface); font: inherit; font-size: .78rem; font-weight: 700; color: var(--text); cursor: pointer; }
+.style-choice svg { width: 44px; height: 44px; }
+.style-choice.mine { border-color: var(--accent); background: var(--accent-soft); }
 .pc.can-move { cursor: pointer; }
 .pc.can-move .pc-ring { stroke: #23243a; stroke-width: .09; stroke-dasharray: .25 .15; animation: pc-spin 1.2s linear infinite; }
 .pc.can-move .pc-body { animation: pc-bounce .7s ease-in-out infinite; }
