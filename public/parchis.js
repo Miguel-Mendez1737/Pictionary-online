@@ -113,7 +113,18 @@ window.ParchisGame = function ParchisGame(ctx) {
     const defs = svg('defs');
     defs.innerHTML = '<filter id="pc-shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy=".08" stdDeviation=".06" flood-opacity=".45"/></filter>';
     board.append(defs);
-    board.append(svg('rect', { x: 0, y: 0, width: G.size, height: G.size, rx: 0.6, fill: '#fffaf0' }));
+    const XMAS = document.documentElement.classList.contains('navidad');
+    board.append(svg('rect', { x: 0, y: 0, width: G.size, height: G.size, rx: 0.6, fill: XMAS ? '#f2f8f4' : '#fffaf0' }));
+    if (XMAS) {
+      // 🎄 Borde de bastón de caramelo y copos de nieve de fondo.
+      board.append(svg('rect', { x: 0.12, y: 0.12, width: G.size - 0.24, height: G.size - 0.24, rx: 0.5, fill: 'none', stroke: '#d62f2f', 'stroke-width': 0.22, 'stroke-dasharray': '.45 .45' }));
+      board.append(svg('rect', { x: 0.12, y: 0.12, width: G.size - 0.24, height: G.size - 0.24, rx: 0.5, fill: 'none', stroke: '#fff', 'stroke-width': 0.22, 'stroke-dasharray': '.45 .45', 'stroke-dashoffset': 0.45 }));
+      for (let k = 0; k < 26; k++) {
+        const flake = svg('text', { x: ((k * 7.3) % G.size) + 0.4, y: ((k * 4.9) % G.size) + 0.6, 'font-size': 0.5 + (k % 3) * 0.2, fill: '#9cc7e8', opacity: 0.35, 'text-anchor': 'middle' });
+        flake.textContent = '❄';
+        board.append(flake);
+      }
+    }
 
     // Cárceles
     G.homes.forEach((h, a) => {
@@ -125,6 +136,12 @@ window.ParchisGame = function ParchisGame(ctx) {
         board.append(svg('circle', { cx: h.center[0], cy: h.center[1], r: h.r + 0.25, fill: ARM_COLORS[a] }));
         board.append(svg('circle', { cx: h.center[0], cy: h.center[1], r: h.r - 0.3, fill: '#fff', opacity: 0.92 }));
       }
+      if (XMAS) { // corona de navidad en cada cárcel
+        board.append(svg('circle', { cx: h.center[0], cy: h.center[1], r: h.r - 0.45, fill: 'none', stroke: '#2f8a4e', 'stroke-width': 0.28, 'stroke-dasharray': '.18 .1' }));
+        const bow = svg('text', { x: h.center[0], y: h.center[1] + h.r - 0.2, 'font-size': 0.75, 'text-anchor': 'middle' });
+        bow.textContent = '🎀';
+        board.append(bow);
+      }
     });
 
     // Circuito
@@ -135,8 +152,8 @@ window.ParchisGame = function ParchisGame(ctx) {
       const fill = exitArm !== undefined ? mix(ARM_COLORS[exitArm], 0.45) : G.safe.has(abs) ? '#e9ecef' : '#ffffff';
       board.append(square(c, a, fill));
       if (G.safe.has(abs)) {
-        const star = svg('text', { x: c[0], y: c[1] + 0.2, 'font-size': 0.55, 'text-anchor': 'middle', opacity: 0.55 });
-        star.textContent = '⭐';
+        const star = svg('text', { x: c[0], y: c[1] + 0.2, 'font-size': 0.55, 'text-anchor': 'middle', opacity: XMAS ? 0.95 : 0.55 });
+        star.textContent = XMAS ? '🌟' : '⭐';
         board.append(star);
       }
     }
@@ -151,8 +168,9 @@ window.ParchisGame = function ParchisGame(ctx) {
       const tri = [G.C, add(G.C, mul(G.u(a), G.ap), mul(G.v(a), -1.5)), add(G.C, mul(G.u(a), G.ap), mul(G.v(a), 1.5))];
       board.append(svg('polygon', { points: pts(tri), fill: ARM_COLORS[a], stroke: '#fff', 'stroke-width': 0.06 }));
     }
-    const goal = svg('text', { x: G.C[0], y: G.C[1] + 0.35, 'font-size': 0.9, 'text-anchor': 'middle' });
-    goal.textContent = '☁️';
+    const XMAS_GOAL = document.documentElement.classList.contains('navidad');
+    const goal = svg('text', { x: G.C[0], y: G.C[1] + (XMAS_GOAL ? 0.55 : 0.35), 'font-size': XMAS_GOAL ? 1.5 : 0.9, 'text-anchor': 'middle' });
+    goal.textContent = XMAS ? '🎄' : '☁️';
     board.append(goal);
 
     ui.layer = svg('g', { class: 'pc-layer' });
@@ -222,10 +240,17 @@ window.ParchisGame = function ParchisGame(ctx) {
         let g = ui.pieces.get(id);
         if (!g) {
           g = svg('g', { class: 'pc' });
+          const xmas = document.documentElement.classList.contains('navidad');
           g.append(
             svg('circle', { class: 'pc-ring', r: 0.62 }),
+            // 🎄 En navidad las fichas son bolas de árbol: tapa dorada y gancho.
+            ...(xmas ? [
+              svg('circle', { class: 'pc-hook', r: 0.09, cy: -0.53, fill: 'none', stroke: '#c9a227', 'stroke-width': 0.05 }),
+              svg('rect', { class: 'pc-cap', x: -0.13, y: -0.48, width: 0.26, height: 0.13, rx: 0.03, fill: '#d4af37' })
+            ] : []),
             svg('circle', { class: 'pc-body', r: 0.38, fill: seat.color.hex, filter: 'url(#pc-shadow)' }),
-            svg('circle', { class: 'pc-shine', r: 0.17, cy: -0.06, fill: 'rgba(255,255,255,.45)' }),
+            ...(xmas ? [svg('path', { class: 'pc-band', d: 'M-.36 .04 Q0 .16 .36 .04', fill: 'none', stroke: 'rgba(255,255,255,.75)', 'stroke-width': 0.07 })] : []),
+            svg('circle', { class: 'pc-shine', r: xmas ? 0.1 : 0.17, cx: xmas ? -0.13 : 0, cy: xmas ? -0.15 : -0.06, fill: 'rgba(255,255,255,.6)' }),
             svg('circle', { class: 'pc-hit', r: 0.6, fill: 'transparent' })
           );
           g.addEventListener('click', () => {

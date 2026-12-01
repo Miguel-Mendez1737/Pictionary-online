@@ -27,6 +27,10 @@
     lastDrawerId: null
   };
 
+  // 🎄 Temporada navideña (vista previa con ?navidad=1).
+  const NAVIDAD = /[?&]navidad=1/.test(location.search);
+  if (NAVIDAD) document.documentElement.classList.add('navidad');
+
   const storage = {
     get(key, area = localStorage) { try { return area.getItem(key); } catch { return null; } },
     set(key, val, area = localStorage) { try { area.setItem(key, val); } catch { /* sin almacenamiento */ } }
