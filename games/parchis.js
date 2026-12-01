@@ -80,7 +80,7 @@ const TURN_MS = 25000 / SPEED;      // tiempo para tirar o mover antes de que se
 const AWAY_MS = 4000 / SPEED;       // si el jugador está desconectado, se juega solo más rápido
 const AUTO_MOVE_MS = 900 / SPEED;   // pausa para ver los dados cuando solo hay una jugada
 const NO_MOVE_MS = 1600 / SPEED;    // pausa cuando no hay jugada posible
-const END_MS = 4500 / SPEED;        // celebración antes del podio
+const END_MS = 6500;                // celebración (fuegos artificiales) antes del podio: siempre completa
 
 const POINTS_CAPTURE = 5;
 const POINTS_GOAL = 10;
@@ -794,7 +794,8 @@ module.exports = function createParchis(h) {
     beginStage(room, 'roll');
   }
 
-  function finish(room, seat) {
+  // crowned: ganó coronando su última ficha (hay fuegos artificiales); si no, ganó porque los demás salieron.
+  function finish(room, seat, crowned = true) {
     const p = P(room);
     p.stage = 'over';
     p.legal = [];
@@ -804,7 +805,7 @@ module.exports = function createParchis(h) {
     const name = nameOf(room, seat);
     log(room, `🏆 ¡${name} ganó!`);
     systemMsg(room, `🏆 ¡${name} ganó el Parchís! (+${POINTS_WIN} puntos)`, 'success');
-    io.to(room.code).emit('parchis:event', { kind: 'win', text: `¡${name} ganó!`, id: seat.id });
+    io.to(room.code).emit('parchis:event', { kind: 'win', text: `¡${name} ganó!`, id: seat.id, crowned });
     syncRoom(room);
     schedule(room, END_MS, () => {
       room.resultTitle = `🎲 ¡${name} ganó el Parchís!`;
@@ -873,7 +874,7 @@ module.exports = function createParchis(h) {
     if (!seat || seat.gone) return;
     seat.gone = true;
     const active = p.seats.filter((s) => !s.gone);
-    if (active.length === 1 && p.stage !== 'over') return finish(room, active[0]);
+    if (active.length === 1 && p.stage !== 'over') return finish(room, active[0], false);
     if (current(room) === seat && p.stage !== 'over') nextSeat(room);
   }
 

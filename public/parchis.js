@@ -400,31 +400,47 @@ window.ParchisGame = function ParchisGame(ctx) {
   socket.on('parchis:soplar', ({ ok, text }) => toast(`🌬️ ${text}`, ok ? 'success' : 'warn'));
 
   // ─── Eventos ───
-  // 🎆 Fuegos artificiales sobre toda la pantalla (cuando alguien gana).
-  function fireworks(mainColor, ms = 5200) {
+  // 🎆 Fuegos artificiales sobre el tablero (cuando el ganador corona su última ficha).
+  function fireworks(mainColor, ms = 6000) {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const wrap = board.parentElement;
     const cv = document.createElement('canvas');
     cv.className = 'fireworks';
-    document.body.append(cv);
+    wrap.append(cv);
     const ctx2 = cv.getContext('2d');
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const resize = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
-    resize();
-    const palette = [mainColor, mainColor, '#ffd84d', '#ff6b6b', '#4dd68a', '#74c0fc', '#c39be8', '#ffffff'];
+    const box = board.getBoundingClientRect();
+    const wrapBox = wrap.getBoundingClientRect();
+    cv.style.left = `${box.left - wrapBox.left}px`;
+    cv.style.top = `${box.top - wrapBox.top}px`;
+    cv.style.width = `${box.width}px`;
+    cv.style.height = `${box.height}px`;
+    cv.width = box.width * dpr; cv.height = box.height * dpr;
+    // Varios colores: el del ganador y muchos más.
+    const palette = [mainColor, '#ffd84d', '#ff4d4d', '#ff9f1c', '#4dd68a', '#3bc9db', '#4d8bff', '#b36bff', '#ff5fa2', '#ffffff'];
     const rockets = [];
     const sparks = [];
     const start = performance.now();
     let lastLaunch = 0;
     const launch = () => {
       const x = (0.15 + Math.random() * 0.7) * cv.width;
-      rockets.push({ x, y: cv.height, vx: (Math.random() - 0.5) * 2 * dpr, vy: -(9 + Math.random() * 4) * dpr, top: (0.15 + Math.random() * 0.3) * cv.height, color: palette[Math.floor(Math.random() * palette.length)] });
+      // Velocidad justa para llegar a la altura donde explota (gravedad 0,12 por cuadro).
+      const top = (0.12 + Math.random() * 0.35) * cv.height;
+      const vy = -Math.sqrt(2 * 0.12 * dpr * (cv.height - top) * 1.08);
+      rockets.push({ x, y: cv.height, vx: (Math.random() - 0.5) * 1.6 * dpr, vy, top, color: palette[Math.floor(Math.random() * palette.length)] });
     };
     const explode = (r) => {
       const n = 60 + Math.floor(Math.random() * 30);
+      // Unas explosiones son de un color, otras de dos y otras de muchos colores.
+      const kind = Math.random();
+      const second = palette[Math.floor(Math.random() * palette.length)];
       for (let i = 0; i < n; i++) {
         const a = (Math.PI * 2 * i) / n;
-        const sp = (2 + Math.random() * 4) * dpr;
-        sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color: Math.random() < 0.8 ? r.color : '#fff' });
+        const sp = (1.5 + Math.random() * 3) * dpr;
+        const color = kind < 0.35 ? r.color
+          : kind < 0.7 ? (i % 2 ? r.color : second)
+          : palette[Math.floor(Math.random() * palette.length)];
+        sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color });
       }
       sfx.beep(120 + Math.random() * 80, 0.12, 'square', 0.03);
     };
@@ -466,8 +482,9 @@ window.ParchisGame = function ParchisGame(ctx) {
       const pl = state.room && state.room.players.find((x) => x.id === e.id);
       announce(pl ? pl.avatar : null, e.id === state.me ? '🏆 ¡Ganaste!' : `🏆 ${e.text}`);
       sfx.win();
+      // Solo cuando ganó coronando su última ficha (no si ganó porque los demás salieron).
       const seat = state.room && state.room.parchis && state.room.parchis.seats.find((x) => x.id === e.id);
-      fireworks(seat ? seat.color.hex : '#ffd84d');
+      if (e.crowned !== false) setTimeout(() => fireworks(seat ? seat.color.hex : '#ffd84d'), 600);
       speech.say(e.id === state.me ? '¡Ganaste!' : e.text);
     }
   });
