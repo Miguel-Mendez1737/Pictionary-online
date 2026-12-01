@@ -1598,3 +1598,9 @@ body.is-landscape .tool span { display: none; }
 .die.pickable.selected::after { content: '✓'; position: absolute; top: -9px; right: -7px; width: 20px; height: 20px; border-radius: 50%; background: var(--seat); color: #fff; font-size: .75rem; font-weight: 900; display: grid; place-items: center; }
 .die.pickable { position: relative; }
 .die.pickable:not(.selected) { opacity: .55; transform: scale(.92); }
+
+/* 🎆 Fuegos artificiales al ganar el Parchís */
+.fireworks { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999;
+  background: rgba(8, 12, 30, .55); transition: opacity .8s ease; animation: fw-in .4s ease; }
+.fireworks.fading { opacity: 0; }
+@keyframes fw-in { from { opacity: 0; } }

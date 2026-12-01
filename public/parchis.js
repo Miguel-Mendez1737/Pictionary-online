@@ -400,6 +400,65 @@ window.ParchisGame = function ParchisGame(ctx) {
   socket.on('parchis:soplar', ({ ok, text }) => toast(`🌬️ ${text}`, ok ? 'success' : 'warn'));
 
   // ─── Eventos ───
+  // 🎆 Fuegos artificiales sobre toda la pantalla (cuando alguien gana).
+  function fireworks(mainColor, ms = 5200) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cv = document.createElement('canvas');
+    cv.className = 'fireworks';
+    document.body.append(cv);
+    const ctx2 = cv.getContext('2d');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const resize = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
+    resize();
+    const palette = [mainColor, mainColor, '#ffd84d', '#ff6b6b', '#4dd68a', '#74c0fc', '#c39be8', '#ffffff'];
+    const rockets = [];
+    const sparks = [];
+    const start = performance.now();
+    let lastLaunch = 0;
+    const launch = () => {
+      const x = (0.15 + Math.random() * 0.7) * cv.width;
+      rockets.push({ x, y: cv.height, vx: (Math.random() - 0.5) * 2 * dpr, vy: -(9 + Math.random() * 4) * dpr, top: (0.15 + Math.random() * 0.3) * cv.height, color: palette[Math.floor(Math.random() * palette.length)] });
+    };
+    const explode = (r) => {
+      const n = 60 + Math.floor(Math.random() * 30);
+      for (let i = 0; i < n; i++) {
+        const a = (Math.PI * 2 * i) / n;
+        const sp = (2 + Math.random() * 4) * dpr;
+        sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color: Math.random() < 0.8 ? r.color : '#fff' });
+      }
+      sfx.beep(120 + Math.random() * 80, 0.12, 'square', 0.03);
+    };
+    const frame = (now) => {
+      const t = now - start;
+      if (t < ms - 1200 && now - lastLaunch > 380) { launch(); if (Math.random() < 0.5) launch(); lastLaunch = now; }
+      // Estela: lo dibujado se va borrando de a poco (el fondo oscuro lo pone el CSS).
+      ctx2.globalCompositeOperation = 'destination-out';
+      ctx2.fillStyle = 'rgba(0,0,0,.22)';
+      ctx2.fillRect(0, 0, cv.width, cv.height);
+      ctx2.globalCompositeOperation = 'source-over';
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.x += r.vx; r.y += r.vy; r.vy += 0.12 * dpr;
+        ctx2.fillStyle = r.color;
+        ctx2.beginPath(); ctx2.arc(r.x, r.y, 2.4 * dpr, 0, Math.PI * 2); ctx2.fill();
+        if (r.y <= r.top || r.vy >= 0) { explode(r); rockets.splice(i, 1); }
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.06 * dpr; p.vx *= 0.985; p.vy *= 0.985; p.life -= 0.012;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx2.globalAlpha = Math.max(0, p.life);
+        ctx2.fillStyle = p.color;
+        ctx2.beginPath(); ctx2.arc(p.x, p.y, 2.2 * dpr, 0, Math.PI * 2); ctx2.fill();
+      }
+      ctx2.globalAlpha = 1;
+      if (t > ms - 900) cv.classList.add('fading');
+      if (t < ms || sparks.length || rockets.length) requestAnimationFrame(frame);
+      else cv.remove();
+    };
+    requestAnimationFrame(frame);
+  }
+
   socket.on('parchis:event', (e) => {
     if (e.kind === 'capture') { vibrate([60, 40, 60]); sfx.beep(220, 0.2, 'sawtooth', 0.05); toast(`🍽️ ${e.text}`, 'warn'); }
     if (e.kind === 'goal') { sfx.beep(880, 0.12, 'triangle', 0.06); toast(`👑 ${e.text}`, 'success'); }
@@ -407,6 +466,8 @@ window.ParchisGame = function ParchisGame(ctx) {
       const pl = state.room && state.room.players.find((x) => x.id === e.id);
       announce(pl ? pl.avatar : null, e.id === state.me ? '🏆 ¡Ganaste!' : `🏆 ${e.text}`);
       sfx.win();
+      const seat = state.room && state.room.parchis && state.room.parchis.seats.find((x) => x.id === e.id);
+      fireworks(seat ? seat.color.hex : '#ffd84d');
       speech.say(e.id === state.me ? '¡Ganaste!' : e.text);
     }
   });
