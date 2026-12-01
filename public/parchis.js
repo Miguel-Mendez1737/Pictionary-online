@@ -136,6 +136,25 @@ window.ParchisGame = function ParchisGame(ctx) {
         board.append(svg('circle', { cx: h.center[0], cy: h.center[1], r: h.r + 0.25, fill: ARM_COLORS[a] }));
         board.append(svg('circle', { cx: h.center[0], cy: h.center[1], r: h.r - 0.3, fill: '#fff', opacity: 0.92 }));
       }
+      if (XMAS) { // figura navideña de fondo: muñeco de nieve, jengibre, Papá Noel y reno
+        const kind = a % 4;
+        const [cx, cy] = h.center;
+        const sz = h.r * 1.15;
+        if (kind === 1) {
+          // 🍪 Muñeco de jengibre (dibujado: no existe como emoji)
+          const gb = svg('g', { transform: `translate(${cx} ${cy}) scale(${sz / 2.2})`, opacity: 0.42 });
+          gb.innerHTML = '<circle cx="0" cy="-.62" r=".38" fill="#b86b2d"/>'
+            + '<path d="M-.3 -.3 L.3 -.3 L.62 -.08 Q.74 .04 .62 .14 L.32 .02 L.32 .34 L.56 .86 Q.6 1 .44 1.02 L.16 .62 L0 .62 L-.16 .62 L-.44 1.02 Q-.6 1 -.56 .86 L-.32 .34 L-.32 .02 L-.62 .14 Q-.74 .04 -.62 -.08 Z" fill="#b86b2d"/>'
+            + '<g fill="#fff"><circle cx="-.13" cy="-.68" r=".05"/><circle cx=".13" cy="-.68" r=".05"/><circle cx="0" cy="-.06" r=".06"/><circle cx="0" cy=".14" r=".06"/><circle cx="0" cy=".34" r=".06"/></g>'
+            + '<path d="M-.15 -.5 Q0 -.38 .15 -.5" stroke="#fff" stroke-width=".05" fill="none"/>'
+            + '<path d="M.42 -.2 l.08 .08 l-.08 .08 M-.42 -.2 l-.08 .08 l.08 .08" stroke="#fff" stroke-width=".05" fill="none"/>';
+          board.append(gb);
+        } else {
+          const fig = svg('text', { x: cx, y: cy + sz * 0.36, 'font-size': sz, 'text-anchor': 'middle', opacity: 0.42 });
+          fig.textContent = kind === 0 ? '☃️' : kind === 2 ? '🎅' : '🦌';
+          board.append(fig);
+        }
+      }
       if (XMAS) { // corona de navidad en cada cárcel
         board.append(svg('circle', { cx: h.center[0], cy: h.center[1], r: h.r - 0.45, fill: 'none', stroke: '#2f8a4e', 'stroke-width': 0.28, 'stroke-dasharray': '.18 .1' }));
         const bow = svg('text', { x: h.center[0], y: h.center[1] + h.r - 0.2, 'font-size': 0.75, 'text-anchor': 'middle' });
