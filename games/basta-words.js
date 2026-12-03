@@ -128,11 +128,14 @@ function categorySet(cat) {
 const MODE = {
   pais: 'lugar',
   animal: 'lista', fruta: 'lista', color: 'lista', deporte: 'lista', profesion: 'lista', planta: 'lista', comida: 'lista',
+  cuerpo: 'lista', ropa: 'lista', transporte: 'lista', bebida: 'lista', postre: 'lista', instrumento: 'lista', casa: 'lista',
   cosa: 'cosa'
 };
 const CATEGORY_NAME = {
   pais: 'un país o ciudad', animal: 'un animal', fruta: 'una fruta o verdura', color: 'un color', deporte: 'un deporte',
-  profesion: 'una profesión u oficio', planta: 'una flor o planta', comida: 'una comida', cosa: 'una cosa'
+  profesion: 'una profesión u oficio', planta: 'una flor o planta', comida: 'una comida', cosa: 'una cosa',
+  cuerpo: 'una parte del cuerpo', ropa: 'una prenda de ropa o calzado', transporte: 'un medio de transporte', bebida: 'una bebida',
+  postre: 'un postre o dulce', instrumento: 'un instrumento musical', casa: 'una cosa de la casa'
 };
 
 const variants = (base) => {

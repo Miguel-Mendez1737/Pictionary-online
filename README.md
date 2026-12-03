@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.39.1 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.40.0 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -531,3 +531,7 @@ En el lobby, el anfitrión elige **¿A qué jugamos?**: 🎨 Garabato, ✋ Basta
 ## 😀 Emojis en las partidas (v1.39.0)
 
 Dentro de una sala (sala de espera y todos los juegos) hay un botón redondo 😀 abajo a la derecha. Al tocarlo se abren 16 emojis; el que elijas sube flotando en la pantalla de todos los jugadores, con tu nombre. Para que no se llene la pantalla, cada persona puede enviar uno cada 0,7 segundos.
+
+## ✋ Más categorías en Stop (v1.40.0)
+
+12 categorías nuevas para escoger en la sala (hasta 8 por partida): Parte del cuerpo, Ropa o calzado, Transporte, Bebida, Postre o dulce, Instrumento musical, Cosa de la casa, Persona famosa, Personaje o superhéroe, Equipo de fútbol, Canción y Apodo. Las siete primeras tienen lista de palabras para aprobar solas las respuestas correctas; las demás se deciden con los votos de los jugadores.

@@ -24,7 +24,19 @@ const CATEGORIES = [
   { id: 'pelicula', label: 'Película o serie', emoji: '🎬' },
   { id: 'artista', label: 'Artista o cantante', emoji: '🎤' },
   { id: 'deporte', label: 'Deporte', emoji: '⚽' },
-  { id: 'planta', label: 'Flor o planta', emoji: '🌸' }
+  { id: 'planta', label: 'Flor o planta', emoji: '🌸' },
+  { id: 'cuerpo', label: 'Parte del cuerpo', emoji: '🦵' },
+  { id: 'ropa', label: 'Ropa o calzado', emoji: '👕' },
+  { id: 'transporte', label: 'Transporte', emoji: '🚗' },
+  { id: 'bebida', label: 'Bebida', emoji: '🥤' },
+  { id: 'postre', label: 'Postre o dulce', emoji: '🍰' },
+  { id: 'instrumento', label: 'Instrumento musical', emoji: '🎸' },
+  { id: 'casa', label: 'Cosa de la casa', emoji: '🏠' },
+  { id: 'famoso', label: 'Persona famosa', emoji: '⭐' },
+  { id: 'personaje', label: 'Personaje o superhéroe', emoji: '🦸' },
+  { id: 'equipo', label: 'Equipo de fútbol', emoji: '🥅' },
+  { id: 'cancion', label: 'Canción', emoji: '🎶' },
+  { id: 'apodo', label: 'Apodo', emoji: '🤪' }
 ];
 const CATEGORY_IDS = new Set(CATEGORIES.map((c) => c.id));
 const DEFAULT_CATS = ['nombre', 'apellido', 'pais', 'animal', 'fruta', 'color', 'cosa'];

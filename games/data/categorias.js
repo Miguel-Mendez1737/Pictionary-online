@@ -134,5 +134,71 @@ module.exports = {
     cdmx, ciudad de mexico, df, distrito federal, nueva york, los angeles, san francisco, las vegas, miami, chicago, houston, dallas, washington, londres, paris, madrid, roma,
     berlin, moscu, pekin, beijing, tokio, seul, el cairo, cairo, estambul, atenas, lisboa, amsterdam, bruselas, viena, praga, varsovia, budapest, estocolmo, oslo, copenhague,
     helsinki, dublin, edimburgo, ginebra, zurich, berna, milan, venecia, florencia, napoles, barcelona, sevilla, valencia, bilbao, malaga, granada, toledo, salamanca
+    `,
+  cuerpo: `
+    cabeza, cabello, pelo, cara, frente, ceja, pestaña, ojo, parpado, pupila, iris, oreja, oido, nariz, fosa nasal, mejilla, cachete, boca, labio, diente, muela, colmillo, encia, lengua, paladar, garganta,
+    barbilla, menton, mandibula, quijada, cuello, nuca, hombro, brazo, antebrazo, codo, muñeca, mano, palma, dedo, pulgar, indice, meñique, uña, nudillo, puño, axila, sobaco,
+    pecho, seno, teta, pezon, ombligo, abdomen, barriga, panza, estomago, vientre, cintura, cadera, espalda, columna, vertebra, costilla, nalga, gluteo, trasero, pompa, pierna, muslo, rodilla,
+    pantorrilla, chamorro, espinilla, tobillo, talon, pie, planta del pie, empeine, dedo del pie, piel, vello, bigote, barba, patilla, sien, craneo, cerebro, corazon, pulmon, higado, riñon,
+    intestino, tripa, vejiga, pancreas, bazo, vesicula, apendice, esofago, traquea, laringe, faringe, amigdala, arteria, vena, sangre, musculo, hueso, tendon, ligamento, nervio, cartilago,
+    esqueleto, femur, tibia, perone, humero, radio, cubito, clavicula, omoplato, escapula, pelvis, rotula, esternon, coxis, sacro, utero, ovario, prostata, glandula, tiroides, lagrimal,
+    retina, cornea, timpano, labios, mano derecha, ingle, regazo, lunar, peca, poro, cutis, coronilla, entrecejo
+  `,
+  ropa: `
+    camisa, camiseta, playera, blusa, polo, sueter, sudadera, chamarra, chaqueta, campera, abrigo, gabardina, saco, blazer, chaleco, cardigan, poncho, jorongo, ruana, sarape, rebozo,
+    pantalon, jean, jeans, vaquero, mezclilla, short, bermuda, falda, minifalda, enagua, vestido, overol, jumpsuit, mono, pijama, bata, kimono, toga, tunica, uniforme, traje, smoking, esmoquin,
+    corbata, moño, pajarita, corbatin, bufanda, chalina, pañoleta, pañuelo, mascada, guante, manopla, gorro, gorra, cachucha, sombrero, boina, casco, visera, pasamontañas, capucha, diadema, balaca,
+    calcetin, media, calceta, pantimedia, leggins, malla, licra, calzon, calzoncillo, boxer, bikini, tanga, trusa, panty, brasier, sosten, corpiño, sujetador, faja, corse, liguero, camison, babydoll,
+    traje de baño, vestido de baño, bañador, zapato, zapatilla, tenis, deportivo, bota, botin, sandalia, chancla, chancleta, huarache, alpargata, mocasin, pantufla, tacon, guayabera, huipil,
+    chal, estola, capa, impermeable, chubasquero, rompevientos, parka, anorak, top, crop top, camiseta sin mangas, tirantes, cinturon, correa, cinto, tirante, delantal, mandil, babero,
+    cuello, puño, solapa, chaquetin, jersey, pullover, saco sport, frac, levita, sotana, hábito, habito, sari, quimono, mameluco, pañal, body, chaleco antibalas, guantes, botas, tenis
+  `,
+  transporte: `
+    carro, coche, auto, automovil, camioneta, camion, camion de carga, trailer, troca, pickup, jeep, taxi, uber, autobus, bus, buseta, micro, microbus, colectivo, combi, guagua, pesero, ruletero,
+    metro, metrobus, tren, tranvia, trolebus, teleferico, funicular, monorriel, bicicleta, bici, triciclo, monociclo, patineta, patin, scooter, patinete, moto, motocicleta, motoneta, cuatrimoto,
+    avion, avioneta, jet, helicoptero, globo, globo aerostatico, dirigible, zepelin, planeador, ala delta, parapente, cohete, nave espacial, transbordador, ovni, dron,
+    barco, bote, lancha, velero, yate, crucero, ferry, transbordador, canoa, kayak, balsa, piragua, trajinera, gondola, submarino, buque, portaaviones, carguero, barcaza, remolcador, catamaran,
+    moto acuatica, jet ski, tabla, carreta, carruaje, carroza, diligencia, calesa, trineo, ambulancia, patrulla, bomberos, carro de bomberos, camion de bomberos, grua, tractor, excavadora,
+    retroexcavadora, aplanadora, montacargas, limusina, convertible, deportivo, formula uno, kart, go kart, bicitaxi, mototaxi, rickshaw, tuk tuk, caballo, burro, mula, camello, elefante,
+    ascensor, elevador, escalera electrica, tren bala, locomotora, vagon, furgoneta, van, minivan, vochito, tanque, carro blindado, autobus escolar, camion escolar, velocipedo
+  `,
+  bebida: `
+    agua, agua mineral, agua natural, agua de jamaica, jamaica, agua de horchata, horchata, agua de tamarindo, tamarindo, limonada, naranjada, jugo, zumo, licuado, batido, malteada, smoothie,
+    leche, leche chocolatada, chocolate, chocolate caliente, cafe, capuchino, cappuccino, expreso, espresso, americano, latte, mocca, moka, te, infusion, manzanilla, tisana, mate, yerba mate, tereré,
+    atole, champurrado, pozol, tejuino, tepache, chicha, chicha morada, colada, avena, aguapanela, aguadepanela, panela, kumis, yogur, kefir, refresco, gaseosa, soda, cola, coca cola, pepsi,
+    sprite, fanta, ginger ale, tonica, agua tonica, bebida energetica, energizante, gatorade, electrolito, suero, cerveza, chela, vino, vino tinto, vino blanco, rosado, champaña, champan,
+    cava, sidra, sangria, tequila, mezcal, pulque, ron, vodka, whisky, ginebra, gin, brandy, coñac, cognac, anis, aguardiente, guaro, pisco, cachaza, sake, licor, rompope, ponche, canelazo,
+    margarita, mojito, piña colada, daiquiri, cuba libre, michelada, paloma, cosmopolitan, martini, vermut, vermouth, fernet, ajenjo, absenta, hidromiel, kombucha, guarapo, malta, chicha,
+    frappe, granizado, raspado, cafe de olla, cafe con leche, carajillo, tinto, perico, agua de coco, coco, jugo de naranja, jugo de manzana, nectar, chai, matcha, te verde, te negro, te helado
+  `,
+  postre: `
+    pastel, torta, tarta, bizcocho, ponque, panque, cheesecake, pay, pie, flan, flan napolitano, gelatina, jaleta, natilla, arroz con leche, arequipe, cajeta, dulce de leche, manjar, manjar blanco,
+    helado, nieve, paleta, paleta de hielo, sorbete, sundae, banana split, malteada, mousse, tiramisu, brownie, galleta, galletita, cookie, alfajor, churro, buñuelo, dona, donut, rosquilla,
+    crepa, crepe, panqueque, hotcake, waffle, wafle, muffin, magdalena, cupcake, merengue, suspiro, cocada, mazapan, palanqueta, alegria, jamoncillo, ate, bocadillo, cajeta, conserva,
+    chocolate, bombon, trufa, caramelo, dulce, golosina, chicle, gomita, malvavisco, algodon de azucar, piruleta, chupeta, chupetin, paleta de dulce, turron, polvoron, mantecada, concha,
+    pan dulce, empanada de dulce, pastelito, tres leches, pastel de tres leches, selva negra, red velvet, strudel, baklava, macaron, eclair, profiterol, mil hojas, milhojas, hojaldre,
+    budin, pudin, capirotada, torrija, tejas, dulce de guayaba, fresas con crema, duraznos en almibar, compota, mermelada, miel, natas, crema catalana, creme brulee, quesillo, tembleque,
+    tarta de manzana, strudel de manzana, pie de limon, pay de limon, carlota, chocoflan, pastel imposible, roscon, rosca de reyes, panettone, pan de muerto, oblea, obleas, raspado, granizado,
+    yogur, yogurt, cobbler, crumble, galleta de jengibre, besito, beso de negra, chocolatina, huevo de pascua, gaznate, trompada, pepita, cocadas, pie de queso, kuchen, coyota
+  `,
+  instrumento: `
+    guitarra, guitarra electrica, requinto, bajo, bajo electrico, contrabajo, violin, viola, violonchelo, chelo, cello, arpa, laud, mandolina, banjo, ukelele, ukulele, charango, cuatro, tiple,
+    bandola, bandolin, jarana, vihuela, guitarron, sitar, citara, lira, salterio, piano, piano de cola, teclado, organo, sintetizador, clavecin, clavicordio, acordeon, bandoneon, concertina,
+    armonica, melodica, flauta, flauta dulce, flauta traversa, flautin, piccolo, quena, zampoña, ocarina, clarinete, oboe, fagot, saxofon, saxo, trompeta, trombon, tuba, corno, corno frances,
+    bombardino, fliscorno, corneta, cuerno, gaita, didgeridoo, kazoo, silbato, pito, bateria, tambor, bombo, redoblante, tarola, platillo, platillos, timbal, timbales, bongo, bongos, conga,
+    congas, cajon, cajon peruano, djembe, tambora, guacharaca, guiro, guira, maraca, maracas, pandero, pandereta, castañuelas, claves, triangulo, cencerro, campana, campanas, campanilla,
+    xilofono, marimba, vibrafono, glockenspiel, metalofono, carrillon, gong, tam tam, tabla, sonaja, cascabel, palo de lluvia, quijada, teponaztli, huehuetl, caracola, birimbao, kalimba,
+    theremin, arpa de boca, berimbau, octapad, caja de ritmos, tornamesa, sampler, bateria electronica, cuatro venezolano, tres cubano, tres, chirimia, dulzaina, tenora, cavaquinho
+  `,
+  casa: `
+    mesa, silla, sofa, sillon, cama, litera, cuna, colchon, almohada, cobija, manta, sabana, edredon, cobertor, colcha, cortina, persiana, alfombra, tapete, cojin, puerta, ventana, espejo,
+    lampara, foco, bombillo, bombilla, candelabro, vela, reloj, cuadro, florero, jarron, maceta, ropero, armario, closet, comoda, buro, mesita de noche, tocador, librero, estante, repisa, vitrina,
+    escritorio, banco, taburete, perchero, gancho, televisor, tele, television, radio, computadora, telefono, control remoto, ventilador, aire acondicionado, calentador, estufa, cocina,
+    horno, microondas, refrigerador, nevera, refri, congelador, licuadora, batidora, tostador, tostadora, cafetera, olla, sarten, cacerola, tetera, plato, vaso, taza, copa, cuchara, tenedor,
+    cuchillo, cucharon, espatula, colador, rallador, tabla de picar, abrelatas, sacacorchos, jarra, bandeja, charola, servilleta, mantel, lavaplatos, fregadero, lavavajillas, escoba, trapeador,
+    recogedor, cubeta, balde, cepillo, esponja, trapo, aspiradora, plancha, tabla de planchar, lavadora, secadora, tendedero, pinza, cesto, canasta, bote de basura, basurero, papelera,
+    inodoro, excusado, sanitario, taza del baño, lavabo, lavamanos, regadera, ducha, tina, bañera, toalla, jabon, champu, cepillo de dientes, pasta de dientes, papel higienico, peine,
+    secador, tapete de baño, botiquin, llave, cerradura, candado, timbre, enchufe, contacto, interruptor, apagador, extension, cable, pila, bateria, escalera, chimenea, calefaccion,
+    tapadera, frasco, recipiente, tupper, cubiertos, salero, azucarera, servilletero, perchas, hamaca, mecedora, puff, biombo, macetero, regadera de jardin, manguera, cortinero, tendedor
   `
 };
