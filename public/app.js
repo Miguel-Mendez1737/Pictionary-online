@@ -20,7 +20,6 @@
     cartasInfo: null,   // reglas de ONE
     dominoInfo: null,   // opciones del Dominó
     rummiInfo: null,    // opciones del Rummi
-    piloInfo: null,     // opciones de Pilo
     avatar: null,       // avatar personalizado (ver avatar.js)
     editorTab: 'base',
     account: null,      // perfil de la cuenta si inició sesión
@@ -865,7 +864,6 @@
       state.cartasInfo = res.cartas || null;
       state.dominoInfo = res.domino || null;
       state.rummiInfo = res.rummi || null;
-      state.piloInfo = res.pilo || null;
       state.joinData.room = res.room;
       delete state.joinData.createPrivate; // al reconectar vuelve a ESTA sala
       saveSession();
@@ -1157,17 +1155,6 @@
     bastaTime.disabled = !host;
     bastaStrict.checked = room.settings.bastaStrict !== false;
     bastaStrict.disabled = !host;
-  }
-
-  // ─── Ajustes de Pilo ───
-  const piloCards = $('#pilo-cards');
-  piloCards.addEventListener('change', () => sendSettings({ piloCards: Number(piloCards.value) }));
-  function renderPiloSettings(room, host) {
-    const info = state.piloInfo;
-    if (!info) return;
-    if (!piloCards.options.length) piloCards.innerHTML = info.cardOptions.map((n) => `<option value="${n}">${n ? `${n} cartas` : 'Todas (55 cartas)'}</option>`).join('');
-    piloCards.value = String(room.settings.piloCards);
-    piloCards.disabled = !host;
   }
 
   // ─── Ajustes del Rummi ───
@@ -1504,8 +1491,6 @@
     $('#cartas-settings').hidden = game !== 'cartas';
     $('#domino-settings').hidden = game !== 'domino';
     $('#rummi-settings').hidden = game !== 'rummi';
-    $('#pilo-settings').hidden = game !== 'pilo';
-    if (game === 'pilo') renderPiloSettings(room, host);
     if (game === 'rummi') renderRummiSettings(room, host);
     if (game === 'domino') renderDominoSettings(room, host);
     if (game === 'cartas') renderCartasSettings(room, host);
@@ -2018,7 +2003,6 @@
   const cartasUI = window.CartasGame(gameCtx);
   const dominoUI = window.DominoGame(gameCtx);
   const rummiUI = window.RummiGame(gameCtx);
-  const piloUI = window.PiloGame(gameCtx);
 
   function renderGame(room) {
     const theme = state.themes.find((t) => t.id === room.settings.theme);
@@ -2069,7 +2053,7 @@
     if (!room) return;
     // ¿Qué juego se muestra? En el podio final, el que se estaba jugando.
     const game = room.phase === 'lobby' || room.phase === 'gameOver' ? (room.settings.game || 'garabato')
-      : ['basta', 'parchis', 'trivia', 'cartas', 'domino', 'rummi', 'pilo'].includes(room.phase) ? room.phase : 'garabato';
+      : ['basta', 'parchis', 'trivia', 'cartas', 'domino', 'rummi'].includes(room.phase) ? room.phase : 'garabato';
     const theme = state.themes.find((t) => t.id === room.settings.theme);
     const g = gameInfo(game);
     applyThemeColors(game === 'garabato' ? theme && theme.colors : g && g.colors);
@@ -2094,9 +2078,6 @@
     } else if (game === 'rummi') {
       showScreen('screen-rummi');
       rummiUI.render(room);
-    } else if (game === 'pilo') {
-      showScreen('screen-pilo');
-      piloUI.render(room);
     } else {
       showScreen('screen-game');
       renderGame(room);
