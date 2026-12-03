@@ -1662,3 +1662,30 @@ html.navidad #screen-parchis::after {
 @media (prefers-reduced-motion: reduce) {
   html.navidad #screen-parchis::before, html.navidad #screen-parchis::after { animation: none; }
 }
+
+/* ─── 🀄 Rummi ─── */
+.rummi-table { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: linear-gradient(160deg, #234e70, #173a55); min-height: 120px; max-height: 46vh; overflow-y: auto; }
+.rummi-table .muted { color: rgba(255, 255, 255, .75); }
+.rset { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 10px; background: rgba(255, 255, 255, .08); border: 2px solid transparent; cursor: default; }
+.rset.ok { border-color: rgba(105, 219, 124, .55); }
+.rset.bad { border-color: rgba(255, 135, 135, .8); background: rgba(255, 107, 107, .12); }
+.rset.target { cursor: pointer; box-shadow: 0 0 0 2px rgba(255, 216, 77, .5); }
+.rset-tiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.rset-tag { font-size: .72rem; font-weight: 700; color: #e9ecef; }
+.rset-new { border: 2px dashed rgba(255, 255, 255, .4); background: transparent; color: #fff; border-radius: 10px; padding: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.rset-new.target { border-color: #ffd84d; color: #ffd84d; }
+.rtile {
+  width: 34px; height: 46px; border-radius: 7px; border: 0; padding: 0;
+  background: linear-gradient(#fffdf6, #f1ead7); color: var(--tc);
+  font: 900 1.25rem/1 system-ui, sans-serif; cursor: pointer;
+  box-shadow: 0 2px 0 #cfc5ab, 0 3px 6px rgba(0, 0, 0, .25);
+  transition: transform .12s ease;
+}
+.rtile.joker { font-size: 1.4rem; }
+.rtile.selected { transform: translateY(-6px); box-shadow: 0 0 0 3px #ffd84d, 0 6px 10px rgba(0, 0, 0, .3); }
+.rtile.mine { box-shadow: 0 0 0 2px #69db7c, 0 3px 6px rgba(0, 0, 0, .25); }
+.rtile.fresh { animation: d-pop .6s ease; }
+.rummi-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.rummi-actions [hidden] { display: none; }
+.rummi-hand-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.rummi-hand { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; padding: 6px 0; }

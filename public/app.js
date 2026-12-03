@@ -19,6 +19,7 @@
     triviaInfo: null,   // temas y opciones de la Trivia
     cartasInfo: null,   // reglas de ONE
     dominoInfo: null,   // opciones del Dominó
+    rummiInfo: null,    // opciones del Rummi
     avatar: null,       // avatar personalizado (ver avatar.js)
     editorTab: 'base',
     account: null,      // perfil de la cuenta si inició sesión
@@ -856,6 +857,7 @@
       state.triviaInfo = res.trivia || null;
       state.cartasInfo = res.cartas || null;
       state.dominoInfo = res.domino || null;
+      state.rummiInfo = res.rummi || null;
       state.joinData.room = res.room;
       delete state.joinData.createPrivate; // al reconectar vuelve a ESTA sala
       saveSession();
@@ -1147,6 +1149,28 @@
     bastaTime.disabled = !host;
     bastaStrict.checked = room.settings.bastaStrict !== false;
     bastaStrict.disabled = !host;
+  }
+
+  // ─── Ajustes del Rummi ───
+  const rummiPlayers = $('#rummi-players');
+  const rummiTime = $('#rummi-time');
+  const rummiOpen = $('#rummi-open');
+  rummiPlayers.addEventListener('change', () => sendSettings({ rummiPlayers: Number(rummiPlayers.value) }));
+  rummiTime.addEventListener('change', () => sendSettings({ rummiTime: Number(rummiTime.value) }));
+  rummiOpen.addEventListener('change', () => sendSettings({ rummiOpen: rummiOpen.checked ? 30 : 0 }));
+  function renderRummiSettings(room, host) {
+    const info = state.rummiInfo;
+    if (!info) return;
+    if (!rummiPlayers.options.length) {
+      rummiPlayers.innerHTML = `<option value="0">Todos los de la sala (hasta ${info.maxSeats})</option>`
+        + Array.from({ length: info.maxSeats - 1 }, (_, i) => `<option value="${i + 2}">${i + 2} jugadores</option>`).join('');
+      rummiTime.innerHTML = info.timeOptions.map((n) => `<option value="${n}">⏱️ ${n / 60} ${n === 60 ? 'minuto' : 'minutos'}</option>`).join('');
+    }
+    const st = room.settings;
+    rummiPlayers.value = String(st.rummiPlayers || 0);
+    rummiTime.value = String(st.rummiTime);
+    rummiOpen.checked = st.rummiOpen > 0;
+    [rummiPlayers, rummiTime, rummiOpen].forEach((x) => { x.disabled = !host; });
   }
 
   // ─── Ajustes del Dominó ───
@@ -1460,6 +1484,8 @@
     $('#trivia-settings').hidden = game !== 'trivia';
     $('#cartas-settings').hidden = game !== 'cartas';
     $('#domino-settings').hidden = game !== 'domino';
+    $('#rummi-settings').hidden = game !== 'rummi';
+    if (game === 'rummi') renderRummiSettings(room, host);
     if (game === 'domino') renderDominoSettings(room, host);
     if (game === 'cartas') renderCartasSettings(room, host);
     if (game === 'trivia') renderTriviaSettings(room, host);
@@ -1970,6 +1996,7 @@
   const triviaUI = window.TriviaGame(gameCtx);
   const cartasUI = window.CartasGame(gameCtx);
   const dominoUI = window.DominoGame(gameCtx);
+  const rummiUI = window.RummiGame(gameCtx);
 
   function renderGame(room) {
     const theme = state.themes.find((t) => t.id === room.settings.theme);
@@ -2020,7 +2047,7 @@
     if (!room) return;
     // ¿Qué juego se muestra? En el podio final, el que se estaba jugando.
     const game = room.phase === 'lobby' || room.phase === 'gameOver' ? (room.settings.game || 'garabato')
-      : ['basta', 'parchis', 'trivia', 'cartas', 'domino'].includes(room.phase) ? room.phase : 'garabato';
+      : ['basta', 'parchis', 'trivia', 'cartas', 'domino', 'rummi'].includes(room.phase) ? room.phase : 'garabato';
     const theme = state.themes.find((t) => t.id === room.settings.theme);
     const g = gameInfo(game);
     applyThemeColors(game === 'garabato' ? theme && theme.colors : g && g.colors);
@@ -2042,6 +2069,9 @@
     } else if (game === 'domino') {
       showScreen('screen-domino');
       dominoUI.render(room);
+    } else if (game === 'rummi') {
+      showScreen('screen-rummi');
+      rummiUI.render(room);
     } else {
       showScreen('screen-game');
       renderGame(room);

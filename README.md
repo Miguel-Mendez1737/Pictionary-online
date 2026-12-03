@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.36.1 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.37.0 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -518,3 +518,11 @@ En el lobby, el anfitrión elige **¿A qué jugamos?**: 🎨 Garabato, ✋ Basta
 ## v1.36.1: Dominó, robar una sola vez
 - **☝️ Regla nueva "Robar una sola vez"** (activada por defecto, en el lobby): si no tienes ficha que sirva, robas una del pozo. Si esa tampoco sirve, pasas automáticamente. Sin la regla se sigue robando hasta encontrar una que sirva.
 - El tranque solo cuenta cuando todos pasan y ya no queda pozo.
+
+## v1.37.0: 🀄 Rummi
+- **Juego nuevo: Rummi** (Rummikub), de 2 a 4 jugadores. Son 106 fichas: del 1 al 13 en 4 colores, dos de cada una, y 2 comodines. Cada jugador recibe 14.
+  - Se bajan **escaleras** (números seguidos del mismo color) o **grupos** (el mismo número en colores distintos) de 3 o más fichas.
+  - **Cómo se juega en la pantalla:** tocas una ficha y luego el grupo donde la quieres poner, o "➕ Grupo nuevo". Cada grupo muestra si está bien armado (✅ con su valor, o ❌). "↺ Deshacer" deja la mesa como estaba al empezar el turno, y "↩️ A mi mano" devuelve una ficha que bajaste en ese turno.
+  - **Primera bajada:** puede exigir 30 puntos (opción del lobby) y solo con fichas propias. Después se puede **reacomodar toda la mesa**, siempre que al terminar todo quede bien armado. El servidor lo revisa.
+  - Si no bajas nada, robas una ficha y pasas. Hay un tiempo por turno de 1, 2 o 3 minutos; si se acaba, la app roba por ti.
+  - Gana quien se queda sin fichas y suma los puntos que les quedaron a los demás (el comodín vale 30). Si se acaba el pozo y nadie puede bajar, gana quien tenga menos puntos.

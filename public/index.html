@@ -50,7 +50,7 @@
             <p class="xmas-tag" aria-hidden="true">✨ Feliz Navidad ✨</p>
             <p class="subtitle">Juegos de mesa y de ingenio para compartir con amigos</p>
             <ul class="hero-games" aria-label="Juegos">
-              <li>🎨 Garabato</li><li>✋ Basta</li><li>❓ Trivia</li><li>🃏 ONE</li><li>🁫 Dominó</li><li>🎲 Parchís</li>
+              <li>🎨 Garabato</li><li>✋ Basta</li><li>❓ Trivia</li><li>🃏 ONE</li><li>🁫 Dominó</li><li>🀄 Rummi</li><li>🎲 Parchís</li>
             </ul>
           </div>
         </div>
@@ -298,6 +298,26 @@
             </details>
           </div>
 
+          <!-- 🀄 Rummi -->
+          <div class="card" id="rummi-settings" hidden>
+            <h3>🀄 Rummi</h3>
+            <p class="rule-info small">De <strong>2 a 4</strong> personas, 14 fichas cada una (del 1 al 13 en 4 colores, y 2 comodines). Baja <strong>escaleras</strong> (números seguidos del mismo color) o <strong>grupos</strong> (el mismo número en colores distintos) de 3 o más fichas. Después de tu primera bajada puedes <strong>reacomodar la mesa</strong> como quieras, siempre que al terminar todo quede bien armado. Si no bajas nada, robas una ficha. Gana quien se quede sin fichas y suma los puntos que les quedaron a los demás.</p>
+            <div class="settings-row">
+              <label class="field">
+                <span class="field-label">Jugadores</span>
+                <select id="rummi-players"></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Tiempo por turno</span>
+                <select id="rummi-time"></select>
+              </label>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="rummi-open">
+              <span>3️⃣0️⃣ La primera bajada debe sumar al menos 30 puntos (solo con tus fichas)</span>
+            </label>
+          </div>
+
           <!-- 🁫 Dominó -->
           <div class="card" id="domino-settings" hidden>
             <h3>🁫 Dominó</h3>
@@ -412,6 +432,39 @@
         <div class="mg-body" id="trivia-body"></div>
       </div>
       <div class="overlay hidden" id="trivia-overlay"></div>
+    </section>
+
+    <!-- ═══════════════ 🀄 RUMMI ═══════════════ -->
+    <section id="screen-rummi" class="screen" aria-label="Rummi">
+      <div class="mini-game" id="rummi">
+        <header class="mg-head card">
+          <div class="mg-info">
+            <strong>🀄 Rummi</strong>
+            <span class="muted small" id="rummi-sub"></span>
+          </div>
+          <div class="mg-actions">
+            <button class="btn btn-ghost voice-btn sound-toggle" type="button"></button>
+            <div class="voice-controls"></div>
+            <button class="btn btn-ghost voice-btn" data-action="leave" type="button" aria-label="Salir" title="Salir">🚪</button>
+          </div>
+        </header>
+        <ul class="cartas-rivals" id="rummi-rivals"></ul>
+        <div class="cartas-status card" id="rummi-status"></div>
+        <div class="rummi-table card" id="rummi-table" aria-label="Mesa"></div>
+        <div class="rummi-actions">
+          <button class="btn btn-ghost" id="rummi-undo" type="button">↺ Deshacer</button>
+          <button class="btn btn-ghost" id="rummi-tohand" type="button" hidden>↩️ A mi mano</button>
+          <button class="btn btn-ghost" id="rummi-draw" type="button">🂠 Robar</button>
+          <button class="btn btn-primary" id="rummi-done" type="button">✅ Terminar turno</button>
+        </div>
+        <div class="rummi-hand-head">
+          <span class="muted small" id="rummi-hint"></span>
+          <button class="btn btn-ghost btn-small" id="rummi-sort" type="button">Ordenar: 🎨 color</button>
+        </div>
+        <div class="rummi-hand" id="rummi-hand" aria-label="Tus fichas"></div>
+        <ul class="parchis-log" id="rummi-log" aria-live="polite"></ul>
+      </div>
+      <div class="overlay hidden" id="rummi-overlay"></div>
     </section>
 
     <!-- ═══════════════ 🁫 DOMINÓ ═══════════════ -->
@@ -692,6 +745,8 @@
   <script src="trivia.js"></script>
   <script src="cartas.js"></script>
   <script src="domino.js"></script>
+  <script src="rummi-rules.js"></script>
+  <script src="rummi.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
