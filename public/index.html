@@ -50,7 +50,7 @@
             <p class="xmas-tag" aria-hidden="true">✨ Feliz Navidad ✨</p>
             <p class="subtitle">Juegos de mesa y de ingenio para compartir con amigos</p>
             <ul class="hero-games" aria-label="Juegos">
-              <li>🎨 Garabato</li><li>✋ Basta</li><li>❓ Trivia</li><li>🃏 ONE</li><li>🎲 Parchís</li>
+              <li>🎨 Garabato</li><li>✋ Basta</li><li>❓ Trivia</li><li>🃏 ONE</li><li>🁫 Dominó</li><li>🎲 Parchís</li>
             </ul>
           </div>
         </div>
@@ -298,6 +298,30 @@
             </details>
           </div>
 
+          <!-- 🁫 Dominó -->
+          <div class="card" id="domino-settings" hidden>
+            <h3>🁫 Dominó</h3>
+            <p class="rule-info small">De <strong>2 a 4</strong> personas, dominó doble seis, 7 fichas cada una. En tu turno pon una ficha que coincida con una de las <strong>dos puntas</strong> de la mesa. Si no tienes, <strong>robas del pozo</strong> o pasas. Gana la mano quien se quede sin fichas (<strong>¡Dominó!</strong>); si nadie puede jugar (<strong>tranque</strong>), gana quien tenga menos puntos en la mano. El ganador suma los puntos de las fichas de los rivales.</p>
+            <div class="settings-row">
+              <label class="field">
+                <span class="field-label">Jugadores</span>
+                <select id="domino-players"></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Se juega</span>
+                <select id="domino-target"></select>
+              </label>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="domino-pairs">
+              <span>👥 En parejas (con 4 jugadores: juegan juntos los que quedan enfrente)</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="domino-draw">
+              <span>🂠 Robar del pozo cuando no tienes ficha (con 2 o 3 jugadores)</span>
+            </label>
+          </div>
+
           <!-- 🎲 Parchís -->
           <div class="card" id="parchis-settings" hidden>
             <h3>🎲 Parchís</h3>
@@ -384,6 +408,41 @@
         <div class="mg-body" id="trivia-body"></div>
       </div>
       <div class="overlay hidden" id="trivia-overlay"></div>
+    </section>
+
+    <!-- ═══════════════ 🁫 DOMINÓ ═══════════════ -->
+    <section id="screen-domino" class="screen" aria-label="Dominó">
+      <div class="mini-game" id="domino">
+        <header class="mg-head card">
+          <div class="mg-info">
+            <strong>🁫 Dominó</strong>
+            <span class="muted small" id="domino-sub"></span>
+          </div>
+          <div class="mg-actions">
+            <button class="btn btn-ghost voice-btn sound-toggle" type="button"></button>
+            <div class="voice-controls"></div>
+            <button class="btn btn-ghost voice-btn" data-action="leave" type="button" aria-label="Salir" title="Salir">🚪</button>
+          </div>
+        </header>
+        <ul class="cartas-rivals" id="domino-rivals"></ul>
+        <div class="domino-table card" id="domino-table">
+          <div class="domino-ends" id="domino-ends"></div>
+          <div class="domino-line" id="domino-line" aria-label="Fichas en la mesa"></div>
+        </div>
+        <div class="cartas-status card" id="domino-status"></div>
+        <div class="domino-sides" id="domino-sides" hidden>
+          <span class="muted small">¿En qué punta la pones?</span>
+          <button class="btn btn-ghost" id="domino-left" type="button">⬅ Izquierda</button>
+          <button class="btn btn-ghost" id="domino-right" type="button">Derecha ➡</button>
+        </div>
+        <div class="cartas-actions">
+          <button class="btn btn-ghost" id="domino-draw-btn" type="button" hidden>🂠 Robar del pozo</button>
+          <button class="btn btn-ghost" id="domino-pass" type="button" hidden>🙅 Paso</button>
+        </div>
+        <div class="domino-hand" id="domino-hand" aria-label="Tus fichas"></div>
+        <ul class="parchis-log" id="domino-log" aria-live="polite"></ul>
+      </div>
+      <div class="overlay hidden" id="domino-overlay"></div>
     </section>
 
     <!-- ═══════════════ 7. ¡ÚLTIMA! (cartas) ═══════════════ -->
@@ -628,6 +687,7 @@
   <script src="parchis.js"></script>
   <script src="trivia.js"></script>
   <script src="cartas.js"></script>
+  <script src="domino.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

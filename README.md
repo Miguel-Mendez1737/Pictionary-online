@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.35.3 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.36.0 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -506,3 +506,11 @@ En el lobby, el anfitrión elige **¿A qué jugamos?**: 🎨 Garabato, ✋ Basta
 
 ## v1.35.3: pata de perro hasta la entrada del cielo
 - **🐾 Pata de perro:** una ficha que retrocede desde su salida ya no corona de una vez al llegar a su cielo. Llega a la **entrada de su cielo** (5 casillas antes de la salida), o más atrás si el número se pasa, y desde ahí **sigue normal**: entra por su pasillo y corona con el número exacto.
+
+## v1.36.0: 🁫 Dominó y nieve en el Parchís
+- **Juego nuevo: Dominó** (2 a 4 jugadores, doble seis, 7 fichas cada uno).
+  - **Cómo se juega:** en tu turno tocas una ficha que coincida con una de las dos puntas de la mesa. Si sirve en las dos, eliges en cuál ponerla. Si no tienes ficha, robas del pozo o pasas.
+  - **Quién gana la mano:** quien se queda sin fichas (¡Dominó!). Si nadie puede jugar (tranque), gana quien tenga menos puntos en la mano. El ganador suma los puntos de las fichas de los rivales, y al final de cada mano se muestran las fichas que le quedaron a cada uno.
+  - **Opciones en el lobby:** número de jugadores; jugar a una sola mano o a 50, 100, 150 o 200 puntos; **en parejas** con 4 jugadores (los que quedan enfrente); y robar del pozo.
+  - **Quién empieza:** en la primera mano, quien tenga el doble más alto; en las demás, quien ganó la anterior. Los puestos se mezclan en cada partida.
+- **❄️ Nieve en el Parchís:** en temporada navideña caen copos de nieve sobre la pantalla mientras se juega.

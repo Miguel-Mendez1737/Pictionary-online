@@ -240,15 +240,17 @@ const basta = require('./games/basta')(gameHelpers);
 const parchis = require('./games/parchis')(gameHelpers);
 const trivia = require('./games/trivia')(gameHelpers);
 const cartas = require('./games/cartas')(gameHelpers);
+const domino = require('./games/domino')(gameHelpers);
 const GAMES = [
   { id: 'garabato', label: 'Adivina el Garabato', short: 'Garabato', emoji: '🎨', colors: null },
   { id: 'basta', label: 'Basta', short: 'Basta', emoji: '✋', colors: ['#e8590c', '#d6336c'] },
   { id: 'parchis', label: 'Parchís', short: 'Parchís', emoji: '🎲', colors: ['#2f9e44', '#1971c2'] },
   { id: 'trivia', label: 'Trivia', short: 'Trivia', emoji: '❓', colors: ['#7048e8', '#1c7ed6'] },
-  { id: 'cartas', label: 'ONE', short: 'ONE', emoji: '🃏', colors: ['#e03131', '#1971c2'] }
+  { id: 'cartas', label: 'ONE', short: 'ONE', emoji: '🃏', colors: ['#e03131', '#1971c2'] },
+  { id: 'domino', label: 'Dominó', short: 'Dominó', emoji: '🁫', colors: ['#2b2d42', '#b08d3c'] }
 ];
 const GAME_IDS = new Set(GAMES.map((g) => g.id));
-const IN_GAME = ['spinning', 'drawing', 'reveal', 'basta', 'parchis', 'trivia', 'cartas'];
+const IN_GAME = ['spinning', 'drawing', 'reveal', 'basta', 'parchis', 'trivia', 'cartas', 'domino'];
 
 // ─── Salas ────────────────────────────────────────────────────────────────────
 // Cada jugador se identifica con una clave estable que genera su navegador
@@ -261,7 +263,7 @@ function createRoom(code) {
     order: [],                  // orden de turnos (orden de llegada)
     hostId: null,
     phase: 'lobby',             // lobby | spinning | drawing | reveal | gameOver
-    settings: { game: 'garabato', theme: null, rounds: 3, drawTime: TURN_SECONDS, muteDrawer: true, guessDelay: true, ...basta.defaults(), ...trivia.defaults(), ...parchis.defaults(), ...cartas.defaults() },
+    settings: { game: 'garabato', theme: null, rounds: 3, drawTime: TURN_SECONDS, muteDrawer: true, guessDelay: true, ...basta.defaults(), ...trivia.defaults(), ...parchis.defaults(), ...cartas.defaults(), ...domino.defaults() },
     round: 0,
     drawnThisRound: new Set(),
     drawerId: null,
@@ -282,6 +284,7 @@ function createRoom(code) {
     parchis: null,
     trivia: null,
     cartas: null,
+    domino: null,
     resultTitle: null
   };
   rooms.set(code, room);
@@ -373,7 +376,8 @@ function snapshotFor(room, playerId) {
     basta: room.phase === 'basta' ? basta.view(room, playerId) : null,
     parchis: room.phase === 'parchis' ? parchis.view(room) : null,
     trivia: room.phase === 'trivia' ? trivia.view(room, playerId) : null,
-    cartas: room.phase === 'cartas' ? cartas.view(room, playerId) : null
+    cartas: room.phase === 'cartas' ? cartas.view(room, playerId) : null,
+    domino: room.phase === 'domino' ? domino.view(room, playerId) : null
   };
 }
 
@@ -482,6 +486,7 @@ function startGame(room) {
   if (room.settings.game === 'parchis') return parchis.start(room);
   if (room.settings.game === 'trivia') return trivia.start(room);
   if (room.settings.game === 'cartas') return cartas.start(room);
+  if (room.settings.game === 'domino') return domino.start(room);
   room.round = 1;
   room.drawnThisRound.clear();
   systemMsg(room, `🚀 ¡Comienza la partida! Tema: ${THEMES[room.settings.theme].label}.`, 'success');
@@ -646,6 +651,7 @@ function backToLobby(room, message) {
   room.parchis = null;
   room.trivia = null;
   room.cartas = null;
+  room.domino = null;
   room.resultTitle = null;
   for (const p of room.players.values()) p.guessed = false;
   io.to(room.code).emit('canvas:clear');
@@ -713,6 +719,7 @@ function removePlayer(room, playerId) {
   if (room.parchisStyles) delete room.parchisStyles[playerId];
   if (room.phase === 'parchis') parchis.onLeave(room, playerId);
   if (room.phase === 'cartas') cartas.onLeave(room, playerId);
+  if (room.phase === 'domino') domino.onLeave(room, playerId);
 
   if (room.players.size === 0) {
     clearTimers(room);
@@ -816,7 +823,8 @@ io.on('connection', (socket) => {
       parchis: { maxSeats: parchis.MAX_SEATS, colors: parchis.COLORS, rules: parchis.RULES, pieceOptions: parchis.PIECE_OPTIONS, styles: parchis.STYLES, defaultStyle: parchis.defaultStyle() },
       navidad: parchis.isChristmas(),
       trivia: { categories: trivia.CATEGORIES, countOptions: trivia.COUNT_OPTIONS, timeOptions: trivia.TIME_OPTIONS, flags: trivia.FLAGS },
-      cartas: { maxSeats: cartas.MAX_SEATS, rules: cartas.RULES }
+      cartas: { maxSeats: cartas.MAX_SEATS, rules: cartas.RULES },
+      domino: { maxSeats: domino.MAX_SEATS, targets: domino.TARGETS }
     });
     if (room.phase === 'drawing') socket.emit('canvas:history', room.segments);
     syncRoom(room);
@@ -843,6 +851,7 @@ io.on('connection', (socket) => {
     trivia.applySettings(room, s);
     parchis.applySettings(room, s);
     cartas.applySettings(room, s);
+    domino.applySettings(room, s);
     if (typeof s.theme === 'string' && THEMES[s.theme]) room.settings.theme = s.theme;
     if (s && ROUND_OPTIONS.includes(Number(s.rounds))) room.settings.rounds = Number(s.rounds);
     if (s && TIME_OPTIONS.includes(Number(s.drawTime))) room.settings.drawTime = Number(s.drawTime);
@@ -925,6 +934,15 @@ io.on('connection', (socket) => {
   socket.on('cartas:pass', cartasAction(cartas.onPass));
   socket.on('cartas:call', cartasAction(cartas.onCall));
   socket.on('cartas:catch', cartasAction(cartas.onCatch));
+
+  // ─── 🁫 Dominó ───
+  const dominoAction = (fn) => (data) => {
+    const { room, player } = getCtx();
+    if (player && room.phase === 'domino') fn(room, player, data);
+  };
+  socket.on('domino:play', dominoAction(domino.onPlay));
+  socket.on('domino:draw', dominoAction(domino.onDraw));
+  socket.on('domino:pass', dominoAction(domino.onPass));
 
   // ─── ❓ Trivia ───
   socket.on('trivia:answer', (choice) => {
@@ -1056,6 +1074,7 @@ io.on('connection', (socket) => {
 
     if (room.phase === 'parchis') parchis.onDisconnect(room, player.id);
     if (room.phase === 'cartas') cartas.onDisconnect(room, player.id);
+    if (room.phase === 'domino') domino.onDisconnect(room, player.id);
     if (connectedPlayers(room).length === 0) return; // nadie a quien avisar
     systemMsg(room, `📶 ${player.name} perdió la conexión… tiene ${SCORE_RESET_MS / 1000} s para volver sin perder sus puntos.`, 'leave');
     syncRoom(room);

@@ -18,6 +18,7 @@
     parchisInfo: null,  // colores y asientos del Parchís
     triviaInfo: null,   // temas y opciones de la Trivia
     cartasInfo: null,   // reglas de ONE
+    dominoInfo: null,   // opciones del Dominó
     avatar: null,       // avatar personalizado (ver avatar.js)
     editorTab: 'base',
     account: null,      // perfil de la cuenta si inició sesión
@@ -854,6 +855,7 @@
       state.parchisInfo = res.parchis || null;
       state.triviaInfo = res.trivia || null;
       state.cartasInfo = res.cartas || null;
+      state.dominoInfo = res.domino || null;
       state.joinData.room = res.room;
       delete state.joinData.createPrivate; // al reconectar vuelve a ESTA sala
       saveSession();
@@ -1147,6 +1149,31 @@
     bastaStrict.disabled = !host;
   }
 
+  // ─── Ajustes del Dominó ───
+  const dominoPlayers = $('#domino-players');
+  const dominoTarget = $('#domino-target');
+  const dominoPairs = $('#domino-pairs');
+  const dominoDraw = $('#domino-draw');
+  dominoPlayers.addEventListener('change', () => sendSettings({ dominoPlayers: Number(dominoPlayers.value) }));
+  dominoTarget.addEventListener('change', () => sendSettings({ dominoTarget: Number(dominoTarget.value) }));
+  dominoPairs.addEventListener('change', () => sendSettings({ dominoPairs: dominoPairs.checked }));
+  dominoDraw.addEventListener('change', () => sendSettings({ dominoDraw: dominoDraw.checked }));
+  function renderDominoSettings(room, host) {
+    const info = state.dominoInfo;
+    if (!info) return;
+    if (!dominoPlayers.options.length) {
+      dominoPlayers.innerHTML = `<option value="0">Todos los de la sala (hasta ${info.maxSeats})</option>`
+        + Array.from({ length: info.maxSeats - 1 }, (_, i) => `<option value="${i + 2}">${i + 2} jugadores</option>`).join('');
+      dominoTarget.innerHTML = info.targets.map((t) => `<option value="${t}">${t ? `A ${t} puntos` : 'Una sola mano'}</option>`).join('');
+    }
+    const st = room.settings;
+    dominoPlayers.value = String(st.dominoPlayers || 0);
+    dominoTarget.value = String(st.dominoTarget);
+    dominoPairs.checked = Boolean(st.dominoPairs);
+    dominoDraw.checked = st.dominoDraw !== false;
+    [dominoPlayers, dominoTarget, dominoPairs, dominoDraw].forEach((x) => { x.disabled = !host; });
+  }
+
   // ─── Ajustes de ONE ───
   const cartasPlayers = $('#cartas-players');
   cartasPlayers.addEventListener('change', () => sendSettings({ cartasPlayers: Number(cartasPlayers.value) }));
@@ -1428,6 +1455,8 @@
     $('#parchis-settings').hidden = game !== 'parchis';
     $('#trivia-settings').hidden = game !== 'trivia';
     $('#cartas-settings').hidden = game !== 'cartas';
+    $('#domino-settings').hidden = game !== 'domino';
+    if (game === 'domino') renderDominoSettings(room, host);
     if (game === 'cartas') renderCartasSettings(room, host);
     if (game === 'trivia') renderTriviaSettings(room, host);
     if (game === 'basta') renderBastaSettings(room, host);
@@ -1936,6 +1965,7 @@
   const parchisUI = window.ParchisGame(gameCtx);
   const triviaUI = window.TriviaGame(gameCtx);
   const cartasUI = window.CartasGame(gameCtx);
+  const dominoUI = window.DominoGame(gameCtx);
 
   function renderGame(room) {
     const theme = state.themes.find((t) => t.id === room.settings.theme);
@@ -1986,7 +2016,7 @@
     if (!room) return;
     // ¿Qué juego se muestra? En el podio final, el que se estaba jugando.
     const game = room.phase === 'lobby' || room.phase === 'gameOver' ? (room.settings.game || 'garabato')
-      : ['basta', 'parchis', 'trivia', 'cartas'].includes(room.phase) ? room.phase : 'garabato';
+      : ['basta', 'parchis', 'trivia', 'cartas', 'domino'].includes(room.phase) ? room.phase : 'garabato';
     const theme = state.themes.find((t) => t.id === room.settings.theme);
     const g = gameInfo(game);
     applyThemeColors(game === 'garabato' ? theme && theme.colors : g && g.colors);
@@ -2005,6 +2035,9 @@
     } else if (game === 'cartas') {
       showScreen('screen-cartas');
       cartasUI.render(room);
+    } else if (game === 'domino') {
+      showScreen('screen-domino');
+      dominoUI.render(room);
     } else {
       showScreen('screen-game');
       renderGame(room);
