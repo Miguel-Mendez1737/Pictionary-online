@@ -39,13 +39,14 @@ const HAND = 7;
 module.exports = function createDomino(h) {
   const { io, syncRoom, systemMsg, endGame } = h;
 
-  const defaults = () => ({ dominoPlayers: 0, dominoTarget: 100, dominoPairs: false, dominoDraw: true });
+  const defaults = () => ({ dominoPlayers: 0, dominoTarget: 100, dominoPairs: false, dominoDraw: true, dominoDrawOnce: true });
   function applySettings(room, s) {
     const n = Number(s.dominoPlayers);
     if (Number.isInteger(n) && (n === 0 || (n >= 2 && n <= MAX_SEATS))) room.settings.dominoPlayers = n;
     if (TARGETS.includes(Number(s.dominoTarget))) room.settings.dominoTarget = Number(s.dominoTarget);
     if (typeof s.dominoPairs === 'boolean') room.settings.dominoPairs = s.dominoPairs;
     if (typeof s.dominoDraw === 'boolean') room.settings.dominoDraw = s.dominoDraw;
+    if (typeof s.dominoDrawOnce === 'boolean') room.settings.dominoDrawOnce = s.dominoDrawOnce;
   }
 
   const schedule = (room, ms, fn) => {
@@ -75,6 +76,8 @@ module.exports = function createDomino(h) {
       pairs,
       target: room.settings.dominoTarget,
       drawRule: room.settings.dominoDraw,
+      drawOnce: room.settings.dominoDrawOnce !== false, // robar una sola vez: si no sirve, pasa
+      drew: false,
       seats: ids.map((id) => ({ id, hand: [], gone: false })),
       teamScores: pairs ? [0, 0] : ids.map(() => 0),
       round: 0,
@@ -142,6 +145,7 @@ module.exports = function createDomino(h) {
     const seat = current(room);
     const player = room.players.get(seat.id);
     const wait = player && player.connected ? TURN_MS : AWAY_MS;
+    d.drew = false;
     d.deadline = Date.now() + wait;
     syncRoom(room);
     schedule(room, wait, () => autoPlay(room));
@@ -186,11 +190,18 @@ module.exports = function createDomino(h) {
     return true;
   }
 
+  // ¿Todavía puede robar? (con "robar una sola vez", solo una vez por turno)
+  const mayDraw = (room) => { const d = D(room); return d.drawRule && d.pile.length > 0 && !(d.drawOnce && d.drew); };
+
   function drawTile(room, seat) {
     const d = D(room);
-    if (!d.drawRule || !d.pile.length || playable(room, seat).length) return false;
+    if (!mayDraw(room) || playable(room, seat).length) return false;
     seat.hand.push(d.pile.pop());
-    log(room, `🂠 ${nameOf(room, seat)} robó del pozo.`);
+    d.drew = true;
+    const fits = playable(room, seat).length > 0;
+    log(room, `🂠 ${nameOf(room, seat)} robó del pozo${!fits && d.drawOnce ? ' y no le sirvió: pasa.' : '.'}`);
+    // Robar una sola vez: si la ficha no le sirve, pasa solo.
+    if (!fits && d.drawOnce) return pass(room, seat);
     // Si ahora tiene jugada, sigue su turno; si no y aún hay pozo, puede volver a robar.
     syncRoom(room);
     return true;
@@ -199,9 +210,10 @@ module.exports = function createDomino(h) {
   function pass(room, seat) {
     const d = D(room);
     if (playable(room, seat).length) return false;
-    if (d.drawRule && d.pile.length) return false; // primero hay que robar
-    d.passes++;
-    log(room, `🙅 ${nameOf(room, seat)} pasó.`);
+    if (mayDraw(room)) return false; // primero hay que robar
+    // Solo es tranque si pasan todos sin que quede pozo para robar.
+    d.passes = d.drawRule && d.pile.length ? 0 : d.passes + 1;
+    if (!d.drew) log(room, `🙅 ${nameOf(room, seat)} pasó.`);
     if (d.passes >= active(room).length) return endRound(room, null, 'tranque');
     nextTurn(room);
     return true;
@@ -214,7 +226,7 @@ module.exports = function createDomino(h) {
     const seat = current(room);
     const options = playable(room, seat).sort((x, z) => pips(z) - pips(x));
     if (options.length) return play(room, seat, options[0].id, sidesFor(room, options[0])[0]);
-    while (d.drawRule && d.pile.length && !playable(room, seat).length) seat.hand.push(d.pile.pop());
+    while (mayDraw(room) && !playable(room, seat).length) { seat.hand.push(d.pile.pop()); d.drew = true; }
     const after = playable(room, seat).sort((x, z) => pips(z) - pips(x));
     if (after.length) return play(room, seat, after[0].id, sidesFor(room, after[0])[0]);
     pass(room, seat);
@@ -309,8 +321,9 @@ module.exports = function createDomino(h) {
       pile: d.pile.length,
       hand: me ? me.hand.map((t) => ({ id: t.id, a: t.a, b: t.b })) : null,
       moves,
-      canDraw: Boolean(myTurn && !moves.length && d.drawRule && d.pile.length),
-      canPass: Boolean(myTurn && !moves.length && !(d.drawRule && d.pile.length)),
+      canDraw: Boolean(myTurn && !moves.length && mayDraw(room)),
+      canPass: Boolean(myTurn && !moves.length && !mayDraw(room)),
+      drawOnce: d.drawOnce,
       result: d.result,
       timeLeft: Math.max(0, d.deadline - Date.now()),
       log: d.log,

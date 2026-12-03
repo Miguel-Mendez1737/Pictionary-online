@@ -118,7 +118,7 @@ window.DominoGame = function DominoGame(ctx) {
     } else if (d.stage === 'over') text = '🏆 ¡Partida terminada!';
     else if (myTurn) {
       text = d.moves.length ? '👉 ¡Tu turno! Toca una ficha resaltada.'
-        : d.canDraw ? '👉 No tienes ficha que sirva: roba del pozo.' : '👉 No tienes ficha que sirva: pasa.';
+        : d.canDraw ? (d.drawOnce ? '👉 No tienes ficha que sirva: roba una del pozo (si no sirve, pasas).' : '👉 No tienes ficha que sirva: roba del pozo.') : '👉 No tienes ficha que sirva: pasa.';
     } else text = `Turno de ${cur ? cur.name : 'Jugador'}…`;
     status.append(el('span', 'cartas-status-text', text));
     const clockEl = el('span', 'parchis-clock');

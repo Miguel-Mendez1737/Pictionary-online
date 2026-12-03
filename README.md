@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.36.0 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.36.1 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -514,3 +514,7 @@ En el lobby, el anfitrión elige **¿A qué jugamos?**: 🎨 Garabato, ✋ Basta
   - **Opciones en el lobby:** número de jugadores; jugar a una sola mano o a 50, 100, 150 o 200 puntos; **en parejas** con 4 jugadores (los que quedan enfrente); y robar del pozo.
   - **Quién empieza:** en la primera mano, quien tenga el doble más alto; en las demás, quien ganó la anterior. Los puestos se mezclan en cada partida.
 - **❄️ Nieve en el Parchís:** en temporada navideña caen copos de nieve sobre la pantalla mientras se juega.
+
+## v1.36.1: Dominó, robar una sola vez
+- **☝️ Regla nueva "Robar una sola vez"** (activada por defecto, en el lobby): si no tienes ficha que sirva, robas una del pozo. Si esa tampoco sirve, pasas automáticamente. Sin la regla se sigue robando hasta encontrar una que sirva.
+- El tranque solo cuenta cuando todos pasan y ya no queda pozo.

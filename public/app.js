@@ -1154,6 +1154,8 @@
   const dominoTarget = $('#domino-target');
   const dominoPairs = $('#domino-pairs');
   const dominoDraw = $('#domino-draw');
+  const dominoDrawOnce = $('#domino-draw-once');
+  dominoDrawOnce.addEventListener('change', () => sendSettings({ dominoDrawOnce: dominoDrawOnce.checked }));
   dominoPlayers.addEventListener('change', () => sendSettings({ dominoPlayers: Number(dominoPlayers.value) }));
   dominoTarget.addEventListener('change', () => sendSettings({ dominoTarget: Number(dominoTarget.value) }));
   dominoPairs.addEventListener('change', () => sendSettings({ dominoPairs: dominoPairs.checked }));
@@ -1171,7 +1173,9 @@
     dominoTarget.value = String(st.dominoTarget);
     dominoPairs.checked = Boolean(st.dominoPairs);
     dominoDraw.checked = st.dominoDraw !== false;
+    dominoDrawOnce.checked = st.dominoDrawOnce !== false;
     [dominoPlayers, dominoTarget, dominoPairs, dominoDraw].forEach((x) => { x.disabled = !host; });
+    dominoDrawOnce.disabled = !host || !dominoDraw.checked;
   }
 
   // ─── Ajustes de ONE ───
