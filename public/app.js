@@ -76,6 +76,12 @@
     if (current && current.id === id) return;
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
     window.scrollTo(0, 0); // cada pantalla empieza arriba
+    // 😀 El botón de emojis se ve dentro de una sala (sala de espera y juegos).
+    const dock = document.getElementById('emoji-dock');
+    if (dock) {
+      dock.hidden = id === 'screen-register';
+      if (dock.hidden) document.getElementById('emoji-tray').hidden = true;
+    }
   }
 
   let toastTimer;
@@ -2412,6 +2418,27 @@
     body.append(el('span', 'msg-name', m.name), el('span', 'msg-text', m.text));
     li.append(body);
     pushMessage(li);
+  });
+
+  // ─── 😀 Emojis rápidos ───
+  const EMOJIS = ['😂', '😍', '😮', '😡', '😭', '👏', '🔥', '👍', '👎', '🤔', '😎', '🙏', '💩', '🎉', '😴', '🤣'];
+  const emojiTray = $('#emoji-tray');
+  EMOJIS.forEach((e) => {
+    const b = el('button', 'emoji-pick', e);
+    b.type = 'button';
+    b.addEventListener('click', () => { vibrate(10); socket.emit('emoji:send', e); emojiTray.hidden = true; });
+    emojiTray.append(b);
+  });
+  $('#emoji-fab').addEventListener('click', () => { vibrate(8); emojiTray.hidden = !emojiTray.hidden; });
+  document.addEventListener('click', (ev) => { if (!ev.target.closest('#emoji-dock')) emojiTray.hidden = true; });
+  socket.on('emoji:show', (m) => {
+    const layer = $('#emoji-layer');
+    const pop = el('div', 'emoji-pop');
+    pop.style.left = `${10 + Math.random() * 70}%`;
+    pop.append(el('span', 'emoji-big', m.e), el('span', 'emoji-who', m.id === state.me ? 'Tú' : m.name));
+    layer.append(pop);
+    setTimeout(() => pop.remove(), 3200);
+    if (m.id !== state.me) sfx.beep(990, 0.04, 'sine', 0.02);
   });
 
   socket.on('chat:system', (m) => pushMessage(el('li', `msg system ${m.kind || 'info'}`, m.text)));

@@ -892,6 +892,18 @@ io.on('connection', (socket) => {
     if (isHost(room, player) && room.phase === 'gameOver') backToLobby(room);
   });
 
+  // 😀 Emojis rápidos durante la partida (máximo uno cada 0,7 s por persona).
+  const EMOJIS = ['😂', '😍', '😮', '😡', '😭', '👏', '🔥', '👍', '👎', '🤔', '😎', '🙏', '💩', '🎉', '😴', '🤣'];
+  let lastEmoji = 0;
+  socket.on('emoji:send', (raw) => {
+    const { room, player } = getCtx();
+    if (!player || !EMOJIS.includes(raw)) return;
+    const now = Date.now();
+    if (now - lastEmoji < 700) return;
+    lastEmoji = now;
+    io.to(room.code).emit('emoji:show', { id: player.id, name: player.name, avatar: player.avatar, e: raw });
+  });
+
   socket.on('chat:send', (raw) => {
     const { room, player } = getCtx();
     if (!player) return;
