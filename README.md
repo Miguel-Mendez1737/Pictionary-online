@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.37.0 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.38.0 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -526,3 +526,7 @@ En el lobby, el anfitrión elige **¿A qué jugamos?**: 🎨 Garabato, ✋ Basta
   - **Primera bajada:** puede exigir 30 puntos (opción del lobby) y solo con fichas propias. Después se puede **reacomodar toda la mesa**, siempre que al terminar todo quede bien armado. El servidor lo revisa.
   - Si no bajas nada, robas una ficha y pasas. Hay un tiempo por turno de 1, 2 o 3 minutos; si se acaba, la app roba por ti.
   - Gana quien se queda sin fichas y suma los puntos que les quedaron a los demás (el comodín vale 30). Si se acaba el pozo y nadie puede bajar, gana quien tenga menos puntos.
+
+## 👀 Pilo (v1.38.0)
+
+Juego de rapidez tipo "encuentra el igual", de 2 a 10 personas. Cada carta tiene 8 dibujos y entre dos cartas cualquiera hay **exactamente un dibujo en común** (57 cartas en total). Cada jugador tiene su carta y en el centro va saliendo el montón: el primero que toca en **su** carta el dibujo que comparte con la del centro se la lleva y esa pasa a ser su carta nueva. Si te equivocas, quedas 2 segundos bloqueado. Al acabarse el montón (15, 25, 35 o todas las cartas, se elige en la sala) gana quien tenga más cartas.

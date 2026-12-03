@@ -1689,3 +1689,17 @@ html.navidad #screen-parchis::after {
 .rummi-actions [hidden] { display: none; }
 .rummi-hand-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .rummi-hand { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; padding: 6px 0; }
+
+/* 👀 Pilo */
+.pilo-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.pilo-card-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1 1 260px; max-width: min(360px, 30vh); }
+#pilo .rival { width: 62px; padding: 4px; }
+#pilo .cartas-status { padding: 6px 10px; }
+.pilo-card { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; background: #fffdf6; border: 6px solid #f08c00; box-shadow: 0 6px 18px rgba(0,0,0,.18); overflow: hidden; display: grid; place-items: center; }
+.pilo-card.mine { border-color: #7048e8; }
+.pilo-card.locked { filter: grayscale(1) brightness(.85); }
+.pilo-card.locked::after { content: '⛔'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 4rem; background: rgba(0,0,0,.18); }
+.pilo-sym { position: absolute; line-height: 1; padding: 4px; border: 0; background: none; cursor: pointer; border-radius: 50%; transition: transform .1s; font-family: inherit; }
+button.pilo-sym:active { filter: brightness(.8); }
+.pilo-sym.hit { background: rgba(64,192,87,.35); box-shadow: 0 0 0 4px #40c057; }
+.pilo-q { font-size: 5rem; font-weight: 900; color: #f08c00; animation: beat 1s ease-in-out infinite; }

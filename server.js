@@ -242,6 +242,7 @@ const trivia = require('./games/trivia')(gameHelpers);
 const cartas = require('./games/cartas')(gameHelpers);
 const domino = require('./games/domino')(gameHelpers);
 const rummi = require('./games/rummi')(gameHelpers);
+const pilo = require('./games/pilo')(gameHelpers);
 const GAMES = [
   { id: 'garabato', label: 'Adivina el Garabato', short: 'Garabato', emoji: '🎨', colors: null },
   { id: 'basta', label: 'Basta', short: 'Basta', emoji: '✋', colors: ['#e8590c', '#d6336c'] },
@@ -249,10 +250,11 @@ const GAMES = [
   { id: 'trivia', label: 'Trivia', short: 'Trivia', emoji: '❓', colors: ['#7048e8', '#1c7ed6'] },
   { id: 'cartas', label: 'ONE', short: 'ONE', emoji: '🃏', colors: ['#e03131', '#1971c2'] },
   { id: 'domino', label: 'Dominó', short: 'Dominó', emoji: '🁫', colors: ['#2b2d42', '#b08d3c'] },
-  { id: 'rummi', label: 'Rummi', short: 'Rummi', emoji: '🀄', colors: ['#c92a2a', '#1864ab'] }
+  { id: 'rummi', label: 'Rummi', short: 'Rummi', emoji: '🀄', colors: ['#c92a2a', '#1864ab'] },
+  { id: 'pilo', label: 'Pilo', short: 'Pilo', emoji: '👀', colors: ['#f08c00', '#7048e8'] }
 ];
 const GAME_IDS = new Set(GAMES.map((g) => g.id));
-const IN_GAME = ['spinning', 'drawing', 'reveal', 'basta', 'parchis', 'trivia', 'cartas', 'domino', 'rummi'];
+const IN_GAME = ['spinning', 'drawing', 'reveal', 'basta', 'parchis', 'trivia', 'cartas', 'domino', 'rummi', 'pilo'];
 
 // ─── Salas ────────────────────────────────────────────────────────────────────
 // Cada jugador se identifica con una clave estable que genera su navegador
@@ -265,7 +267,7 @@ function createRoom(code) {
     order: [],                  // orden de turnos (orden de llegada)
     hostId: null,
     phase: 'lobby',             // lobby | spinning | drawing | reveal | gameOver
-    settings: { game: 'garabato', theme: null, rounds: 3, drawTime: TURN_SECONDS, muteDrawer: true, guessDelay: true, ...basta.defaults(), ...trivia.defaults(), ...parchis.defaults(), ...cartas.defaults(), ...domino.defaults(), ...rummi.defaults() },
+    settings: { game: 'garabato', theme: null, rounds: 3, drawTime: TURN_SECONDS, muteDrawer: true, guessDelay: true, ...basta.defaults(), ...trivia.defaults(), ...parchis.defaults(), ...cartas.defaults(), ...domino.defaults(), ...rummi.defaults(), ...pilo.defaults() },
     round: 0,
     drawnThisRound: new Set(),
     drawerId: null,
@@ -288,6 +290,7 @@ function createRoom(code) {
     cartas: null,
     domino: null,
     rummi: null,
+    pilo: null,
     resultTitle: null
   };
   rooms.set(code, room);
@@ -381,7 +384,8 @@ function snapshotFor(room, playerId) {
     trivia: room.phase === 'trivia' ? trivia.view(room, playerId) : null,
     cartas: room.phase === 'cartas' ? cartas.view(room, playerId) : null,
     domino: room.phase === 'domino' ? domino.view(room, playerId) : null,
-    rummi: room.phase === 'rummi' ? rummi.view(room, playerId) : null
+    rummi: room.phase === 'rummi' ? rummi.view(room, playerId) : null,
+    pilo: room.phase === 'pilo' ? pilo.view(room, playerId) : null
   };
 }
 
@@ -492,6 +496,7 @@ function startGame(room) {
   if (room.settings.game === 'cartas') return cartas.start(room);
   if (room.settings.game === 'domino') return domino.start(room);
   if (room.settings.game === 'rummi') return rummi.start(room);
+  if (room.settings.game === 'pilo') return pilo.start(room);
   room.round = 1;
   room.drawnThisRound.clear();
   systemMsg(room, `🚀 ¡Comienza la partida! Tema: ${THEMES[room.settings.theme].label}.`, 'success');
@@ -658,6 +663,7 @@ function backToLobby(room, message) {
   room.cartas = null;
   room.domino = null;
   room.rummi = null;
+  room.pilo = null;
   room.resultTitle = null;
   for (const p of room.players.values()) p.guessed = false;
   io.to(room.code).emit('canvas:clear');
@@ -727,6 +733,7 @@ function removePlayer(room, playerId) {
   if (room.phase === 'cartas') cartas.onLeave(room, playerId);
   if (room.phase === 'domino') domino.onLeave(room, playerId);
   if (room.phase === 'rummi') rummi.onLeave(room, playerId);
+  if (room.phase === 'pilo') pilo.onLeave(room, playerId);
 
   if (room.players.size === 0) {
     clearTimers(room);
@@ -832,7 +839,8 @@ io.on('connection', (socket) => {
       trivia: { categories: trivia.CATEGORIES, countOptions: trivia.COUNT_OPTIONS, timeOptions: trivia.TIME_OPTIONS, flags: trivia.FLAGS },
       cartas: { maxSeats: cartas.MAX_SEATS, rules: cartas.RULES },
       domino: { maxSeats: domino.MAX_SEATS, targets: domino.TARGETS },
-      rummi: { maxSeats: rummi.MAX_SEATS, timeOptions: rummi.TIME_OPTIONS, openOptions: rummi.OPEN_OPTIONS }
+      rummi: { maxSeats: rummi.MAX_SEATS, timeOptions: rummi.TIME_OPTIONS, openOptions: rummi.OPEN_OPTIONS },
+      pilo: { cardOptions: pilo.CARD_OPTIONS }
     });
     if (room.phase === 'drawing') socket.emit('canvas:history', room.segments);
     syncRoom(room);
@@ -861,6 +869,7 @@ io.on('connection', (socket) => {
     cartas.applySettings(room, s);
     domino.applySettings(room, s);
     rummi.applySettings(room, s);
+    pilo.applySettings(room, s);
     if (typeof s.theme === 'string' && THEMES[s.theme]) room.settings.theme = s.theme;
     if (s && ROUND_OPTIONS.includes(Number(s.rounds))) room.settings.rounds = Number(s.rounds);
     if (s && TIME_OPTIONS.includes(Number(s.drawTime))) room.settings.drawTime = Number(s.drawTime);
@@ -960,6 +969,10 @@ io.on('connection', (socket) => {
   };
   socket.on('rummi:submit', rummiAction(rummi.onSubmit));
   socket.on('rummi:draw', rummiAction(rummi.onDraw));
+  socket.on('pilo:tap', (data) => {
+    const { room, player } = getCtx();
+    if (player && room.phase === 'pilo') pilo.onTap(room, player, data);
+  });
 
   // ─── ❓ Trivia ───
   socket.on('trivia:answer', (choice) => {
