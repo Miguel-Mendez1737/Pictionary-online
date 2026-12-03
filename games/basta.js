@@ -29,7 +29,6 @@ const CATEGORIES = [
   { id: 'transporte', label: 'Transporte', emoji: '🚗' },
   { id: 'bebida', label: 'Bebida', emoji: '🥤' },
   { id: 'casa', label: 'Cosa de la casa', emoji: '🏠' },
-  { id: 'famoso', label: 'Persona famosa', emoji: '⭐' },
   { id: 'personaje', label: 'Superhéroe', emoji: '🦸' },
   { id: 'equipo', label: 'Equipo de fútbol', emoji: '🥅' },
   { id: 'cancion', label: 'Canción', emoji: '🎶' },
