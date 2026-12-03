@@ -27,12 +27,10 @@ const CATEGORIES = [
   { id: 'deporte', label: 'Deporte', emoji: '⚽' },
   { id: 'cuerpo', label: 'Parte del cuerpo', emoji: '🦵' },
   { id: 'transporte', label: 'Transporte', emoji: '🚗' },
-  { id: 'bebida', label: 'Bebida', emoji: '🥤' },
   { id: 'casa', label: 'Cosa de la casa', emoji: '🏠' },
   { id: 'personaje', label: 'Superhéroe', emoji: '🦸' },
   { id: 'equipo', label: 'Equipo de fútbol', emoji: '🥅' },
-  { id: 'cancion', label: 'Canción', emoji: '🎶' },
-  { id: 'apodo', label: 'Apodo', emoji: '🤪' }
+  { id: 'cancion', label: 'Canción', emoji: '🎶' }
 ];
 const CATEGORY_IDS = new Set(CATEGORIES.map((c) => c.id));
 const DEFAULT_CATS = ['nombre', 'apellido', 'pais', 'animal', 'fruta', 'color', 'cosa'];
