@@ -1696,7 +1696,7 @@ html.navidad #screen-parchis::after {
 .emoji-dock[hidden] { display: none; }
 .emoji-fab { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); font-size: 1.6rem; line-height: 1; box-shadow: 0 4px 12px rgba(0,0,0,.2); cursor: pointer; opacity: .9; }
 .emoji-fab:active { transform: scale(.92); }
-.emoji-tray { display: grid; grid-template-columns: repeat(4, 44px); gap: 4px; padding: 8px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.emoji-tray { display: grid; grid-template-columns: repeat(6, 44px); max-height: 50vh; overflow-y: auto; gap: 4px; padding: 8px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .emoji-tray[hidden] { display: none; }
 .emoji-pick { width: 44px; height: 44px; border: 0; background: none; font-size: 1.7rem; border-radius: 10px; cursor: pointer; }
 .emoji-pick:active { background: var(--accent-soft); }

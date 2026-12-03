@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.40.1 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.40.2 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -537,3 +537,5 @@ Dentro de una sala (sala de espera y todos los juegos) hay un botón redondo �
 12 categorías nuevas para escoger en la sala (hasta 8 por partida): Parte del cuerpo, Ropa o calzado, Transporte, Bebida, Postre o dulce, Instrumento musical, Cosa de la casa, Persona famosa, Personaje o superhéroe, Equipo de fútbol, Canción y Apodo. Las siete primeras tienen lista de palabras para aprobar solas las respuestas correctas; las demás se deciden con los votos de los jugadores.
 
 **v1.40.1:** se quitaron Persona famosa, Bebida, Apodo, Flor o planta, Ropa o calzado, Postre o dulce e Instrumento musical. "Artista o cantante" se separó en **Cantante** y **Actor o actriz**, y "Personaje o superhéroe" ahora es solo **Superhéroe**.
+
+**v1.40.2:** el botón 😀 ahora tiene 52 emojis (entre ellos el reloj ⏰ para apurar y el puño 👊).
