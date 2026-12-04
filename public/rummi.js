@@ -115,7 +115,8 @@ window.RummiGame = function RummiGame(ctx) {
   // La mesa siempre se ve completa: si no cabe, las fichas de la mesa se achican.
   function fitTable(box) {
     const landscape = window.matchMedia('(orientation: landscape) and (max-height: 600px)').matches;
-    const maxH = landscape ? window.innerHeight - 20 : Math.max(160, window.innerHeight * 0.5);
+    const hand = $('#rummi-hand');
+    const maxH = landscape ? Math.max(120, window.innerHeight - (hand ? hand.offsetHeight : 0) - 30) : Math.max(160, window.innerHeight * 0.5);
     let tw = Math.min(34, Math.max(22, Math.floor(box.clientWidth / 11)));
     box.style.setProperty('--tw', `${tw}px`);
     while (box.scrollHeight > maxH && tw > 14) {
@@ -224,6 +225,7 @@ window.RummiGame = function RummiGame(ctx) {
       tableBox.append(el('p', 'muted small', 'La mesa está vacía.'));
     }
     fitTable(tableBox);
+    requestAnimationFrame(() => fitTable(tableBox)); // otra vez cuando ya está tu mano dibujada
 
     // Botones
     const placed = myTurn ? [...ui.fromHand].length : 0;

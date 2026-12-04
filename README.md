@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.41.0 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.41.1 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -544,3 +544,5 @@ Dentro de una sala (sala de espera y todos los juegos) hay un botón redondo �
 
 - **Rummi:** los grupos de la mesa se acomodan uno al lado del otro, como en el juego de verdad, y la mesa siempre se ve completa: entre más fichas hay, más pequeñas se ponen, en vez de tener que desplazarse.
 - **Vertical y horizontal:** la app ya no se queda fija en vertical. Al girar el celular, Parchís, Rummi, Dominó y ONE ponen el tablero o la mesa a la izquierda y el turno, los botones y tus fichas a la derecha.
+
+**v1.41.1:** en horizontal, en el Rummi tus fichas quedan debajo de la mesa (ya no tapan el tablero) y el turno y los botones a la derecha.
