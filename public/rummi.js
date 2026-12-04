@@ -14,7 +14,8 @@ window.RummiGame = function RummiGame(ctx) {
     clock: 0, deadline: 0, lastTurnKey: null, sortBy: 'color',
     work: null,      // { table: [[tile]], hand: [tile] } copia de trabajo en tu turno
     workKey: null,   // turno al que pertenece la copia
-    sel: null,       // { from: 'hand' | 'table', set, id }
+    sel: null,       // { from: 'table', set, id } ficha de la mesa elegida
+    picks: [],       // fichas de tu mano elegidas (pueden ser varias)
     fromHand: new Set() // fichas que salieron de tu mano en este turno
   };
 
@@ -37,6 +38,7 @@ window.RummiGame = function RummiGame(ctx) {
   const resetWork = (r) => {
     ui.work = { table: r.table.map((s) => s.map((t) => ({ ...t }))), hand: r.hand.map((t) => ({ ...t })) };
     ui.sel = null;
+    ui.picks = [];
     ui.fromHand = new Set();
   };
   // Quitar la ficha seleccionada de donde está y devolverla.
@@ -58,6 +60,23 @@ window.RummiGame = function RummiGame(ctx) {
     return t;
   }
   function moveTo(setIndex) {
+    // Varias fichas de la mano elegidas: van todas juntas al mismo grupo.
+    if (ui.picks && ui.picks.length) {
+      const moved = ui.picks.map((id) => {
+        const i = ui.work.hand.findIndex((x) => x.id === id);
+        return i >= 0 ? ui.work.hand.splice(i, 1)[0] : null;
+      }).filter(Boolean);
+      moved.forEach((t) => ui.fromHand.add(t.id));
+      ui.picks = [];
+      let target = setIndex === 'new' ? null : ui.work.table[setIndex];
+      if (!target) { target = []; ui.work.table.push(target); }
+      target.push(...moved);
+      const res = RULES.check(target);
+      if (res.ok) target.sort((a, b) => res.order.indexOf(a.id) - res.order.indexOf(b.id));
+      vibrate(8);
+      render(state.room);
+      return;
+    }
     if (!ui.sel) return;
     const fromSet = ui.sel.from === 'table' ? ui.work.table[ui.sel.set] : null;
     const target = setIndex === 'new' ? null : ui.work.table[setIndex];
@@ -145,8 +164,9 @@ window.RummiGame = function RummiGame(ctx) {
 
     // Copia de trabajo: se reinicia al empezar mi turno (o si la mesa cambió).
     const key = `${r.turn}-${r.playId}-${r.hand ? r.hand.length : 0}`;
-    if (!myTurn) { ui.work = null; ui.sel = null; ui.workKey = null; }
+    if (!myTurn) { ui.work = null; ui.sel = null; ui.picks = []; ui.workKey = null; }
     else if (ui.workKey !== key) { resetWork(r); ui.workKey = key; }
+    const picking = myTurn && ui.picks && ui.picks.length > 0;
     const table = myTurn ? ui.work.table : r.table;
     const hand = myTurn ? ui.work.hand : (r.hand || []);
 
@@ -202,7 +222,7 @@ window.RummiGame = function RummiGame(ctx) {
     table.forEach((set, si) => {
       const res = RULES.check(set);
       const row = el('div', `rset ${res.ok ? 'ok' : 'bad'}`);
-      if (myTurn && ui.sel) row.classList.add('target');
+      if (myTurn && (ui.sel || picking)) row.classList.add('target');
       const tiles = el('div', 'rset-tiles');
       set.forEach((t) => {
         const fresh = !myTurn && r.lastPlaced.includes(t.id);
@@ -212,7 +232,7 @@ window.RummiGame = function RummiGame(ctx) {
           if (!myTurn) return;
           e.stopPropagation();
           if (ui.sel && ui.sel.id === t.id) { ui.sel = null; render(room); return; }
-          if (ui.sel) { moveTo(si); return; }
+          if (ui.sel || picking) { moveTo(si); return; }
           if (!canTouchTable && !ui.fromHand.has(t.id)) { toast('Después de tu primera bajada podrás mover las fichas de la mesa.', 'warn'); return; }
           ui.sel = { from: 'table', set: si, id: t.id };
           vibrate(6);
@@ -222,12 +242,14 @@ window.RummiGame = function RummiGame(ctx) {
       });
       row.append(tiles);
       row.append(el('span', 'rset-tag', set.length < 3 ? `Faltan ${3 - set.length}` : res.ok ? `✅ ${res.value}` : '❌ no vale'));
-      row.addEventListener('click', () => { if (myTurn && ui.sel) moveTo(si); });
+      row.addEventListener('click', () => { if (myTurn && (ui.sel || picking)) moveTo(si); });
       tableBox.append(row);
       if (myTurn && set.every((t) => ui.fromHand.has(t.id))) newValue += res.ok ? res.value : 0;
     });
     if (myTurn) {
-      const add = el('button', `rset-new${ui.sel ? ' target' : ''}`, ui.sel ? '➕ Poner aquí en un grupo nuevo' : '➕ Grupo nuevo (toca una ficha primero)');
+      const add = el('button', `rset-new${ui.sel || picking ? ' target' : ''}`, picking
+        ? `➕ Poner ${ui.picks.length === 1 ? 'la ficha' : `las ${ui.picks.length} fichas`} en un grupo nuevo`
+        : ui.sel ? '➕ Poner aquí en un grupo nuevo' : '➕ Grupo nuevo (primero toca tus fichas)');
       add.type = 'button';
       add.addEventListener('click', () => moveTo('new'));
       tableBox.append(add);
@@ -247,6 +269,7 @@ window.RummiGame = function RummiGame(ctx) {
     const allOk = myTurn && ui.work.table.every((s) => RULES.check(s).ok);
     $('#rummi-done').disabled = !allOk;
     $('#rummi-hint').textContent = !myTurn ? ''
+      : picking ? `Elegiste ${ui.picks.length} ${ui.picks.length === 1 ? 'ficha' : 'fichas'}: toca «➕ Grupo nuevo» para ponerlas juntas, o toca un grupo de la mesa.`
       : !r.opened && r.openMin ? `Tu primera bajada suma ${newValue} de ${r.openMin} puntos.`
       : !allOk ? 'Hay grupos sin terminar (❌): arréglalos para poder terminar.' : placed ? '¡Todo bien armado! Toca ✅ Terminar turno.' : '';
 
@@ -255,10 +278,12 @@ window.RummiGame = function RummiGame(ctx) {
     handBox.innerHTML = '';
     if (seated) {
       sortHand(hand).forEach((t) => {
-        const b = tileEl(t, ui.sel && ui.sel.id === t.id ? 'selected' : '');
+        const b = tileEl(t, (ui.picks || []).includes(t.id) ? 'selected' : '');
         b.addEventListener('click', () => {
           if (!myTurn) return;
-          ui.sel = ui.sel && ui.sel.id === t.id ? null : { from: 'hand', id: t.id };
+          // Toca varias fichas de tu mano y luego "Grupo nuevo" (o un grupo de la mesa).
+          ui.sel = null;
+          ui.picks = (ui.picks || []).includes(t.id) ? ui.picks.filter((x) => x !== t.id) : [...(ui.picks || []), t.id];
           vibrate(6);
           render(room);
         });
