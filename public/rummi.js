@@ -101,6 +101,7 @@ window.RummiGame = function RummiGame(ctx) {
 
   socket.on('rummi:msg', ({ ok, text }) => {
     toast(text, ok ? 'success' : 'warn');
+    if (!ok) $('#rummi-hint').textContent = `⚠️ ${text}`; // que el motivo quede a la vista
     if (!ok) sfx.beep(220, 0.15, 'sawtooth', 0.04);
   });
   socket.on('rummi:event', (e) => {
@@ -177,7 +178,16 @@ window.RummiGame = function RummiGame(ctx) {
     status.append(clockEl);
     ui.deadline = Date.now() + r.timeLeft;
     clearInterval(ui.clock);
-    const tick = () => { clockEl.textContent = r.stage === 'play' ? `⏱️ ${Math.ceil(Math.max(0, ui.deadline - Date.now()) / 1000)}` : ''; };
+    const tick = () => {
+      const left = ui.deadline - Date.now();
+      clockEl.textContent = r.stage === 'play' ? `⏱️ ${Math.ceil(Math.max(0, left) / 1000)}` : '';
+      // Si se acaba el tiempo con una jugada bien armada, se envía sola (no se pierde).
+      if (myTurn && left < 1500 && ui.work && ui.fromHand.size && ui.autoSent !== ui.workKey
+        && ui.work.table.every((s) => RULES.check(s).ok)) {
+        ui.autoSent = ui.workKey;
+        socket.emit('rummi:submit', { sets: ui.work.table.map((s) => s.map((t) => t.id)) });
+      }
+    };
     tick();
     ui.clock = setInterval(tick, 500);
     const turnKey = `${r.turn}-${r.playId}`;

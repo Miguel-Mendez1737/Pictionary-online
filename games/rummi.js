@@ -159,7 +159,7 @@ module.exports = function createRummi(h) {
       const old = new Set(r.table.map(key));
       const fresh = checked.filter((x) => !old.has(key(x.ids)));
       if (fresh.some((x) => x.ids.some((id) => before.has(id)))) return fail('En tu primera bajada no puedes mover las fichas de la mesa: solo bajar las tuyas.');
-      if (checked.length - fresh.length !== r.table.length) return fail('En tu primera bajada no puedes mover las fichas de la mesa.');
+      if (checked.length - fresh.length !== r.table.length) return fail('En tu primera bajada no puedes agregar fichas a los grupos que ya están en la mesa: arma grupos nuevos solo con tus fichas (luego, en los siguientes turnos, sí puedes).');
       const total = fresh.reduce((s, x) => s + x.res.value, 0);
       if (total < r.openMin) return fail(`Tu primera bajada suma ${total}: necesitas al menos ${r.openMin} puntos.`);
       seat.opened = true;

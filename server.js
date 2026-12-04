@@ -82,6 +82,7 @@ const io = new Server(server, {
 
 /** @type {Map<string, object>} */
 const rooms = new Map();
+if (process.env.TEST_HOOKS === "1") { global.__rooms = rooms; setImmediate(() => { global.__sync = syncRoom; }); } // solo para pruebas automáticas
 
 app.set('trust proxy', 1); // IP real detrás de Render/Railway (para el límite de intentos)
 

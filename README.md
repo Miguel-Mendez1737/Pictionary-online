@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.42.0 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.42.1 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -556,3 +556,5 @@ Monedas de juego (no son dinero real):
 - Los puestos son los reales de cada juego (en Dominó, quien queda con menos puntos en la mano; en ONE, menos cartas; en Rummi, menos fichas). El podio final muestra ese mismo orden.
 - Si nadie gana o la partida se cancela, se devuelven las entradas. Si alguien se queda sin monedas, recibe un rescate de 500.
 - Cada jugador ve siempre sus monedas (y el bote en juego) en la esquina de abajo a la derecha.
+
+**v1.42.1 (Rummi):** si se acaba el tiempo del turno con una jugada bien armada, la app la envía sola en vez de hacerte robar (antes se perdía la bajada). Si el servidor rechaza una jugada, el motivo queda escrito arriba de tus fichas.
