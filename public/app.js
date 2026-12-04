@@ -1446,6 +1446,7 @@
       if (p.id === state.me) name.append(el('small', 'you', ' (tú)'));
       info.append(name);
       if (scores) info.append(el('span', 'player-score', `${p.score} pts`));
+      if (typeof p.coins === 'number') info.append(el('span', 'player-coins', `🪙 ${p.coins.toLocaleString('es')}`));
       li.append(info);
 
       const badges = el('span', 'badges');
@@ -1530,7 +1531,7 @@
     $('#start-hint').textContent = !host
       ? `⏳ Esperando a que el anfitrión inicie ${g ? g.label : 'la partida'}…`
       : needsTheme ? 'Selecciona un tema para empezar.'
-      : !enough ? 'Se necesitan al menos 2 jugadores.' : '¡Todo listo!';
+      : !enough ? 'Se necesitan al menos 2 jugadores.' : `¡Todo listo! Entrada: ${room.entry || 100} 🪙 · Bote: ${(room.entry || 100) * room.players.filter((p) => p.connected).length} 🪙 (${room.players.filter((p) => p.connected).length} jugadores). ${room.players.filter((p) => p.connected).length >= 4 ? 'Ganan 🥇60 % 🥈30 % 🥉10 %' : room.players.filter((p) => p.connected).length === 3 ? 'Ganan 🥇70 % 🥈30 %' : 'El ganador se lo lleva todo'}.`;
   }
 
   // ─── 3. Juego ──────────────────────────────────────────────────────────────
@@ -1960,6 +1961,13 @@
   function gameOverCard(room) {
     const box = el('div', 'overlay-card');
     box.append(el('h2', null, room.resultTitle || '🏆 ¡Fin de la partida!'));
+    if (room.payout && room.payout.prizes) {
+      const medal = ['🥇', '🥈', '🥉'];
+      box.append(el('p', 'payout', `🪙 Bote de ${room.payout.pot} monedas`));
+      const ul = el('ul', 'payout-list');
+      room.payout.prizes.forEach((x) => ul.append(el('li', x.id === state.me ? 'me' : null, `${medal[x.place - 1] || ''} ${x.id === state.me ? 'Tú' : x.name}: +${x.amount} 🪙`)));
+      box.append(ul);
+    }
     const podium = el('div', 'podium');
     const medals = ['🥇', '🥈', '🥉'];
     [1, 0, 2].forEach((pos) => {
@@ -2385,7 +2393,21 @@
     toast('Abriste la partida en otra pestaña.', 'warn');
   });
 
-  socket.on('room:state', (room) => { state.room = room; render(); });
+  let lastCoins = null;
+  function renderMyCoins(room) {
+    const box = $('#my-coins');
+    const me = room && room.players.find((p) => p.id === state.me);
+    if (!me || typeof me.coins !== 'number') { box.hidden = true; return; }
+    box.hidden = false;
+    box.textContent = `🪙 ${me.coins.toLocaleString('es')}${room.pot ? ` · bote ${room.pot}` : ''}`;
+    if (lastCoins !== null && me.coins !== lastCoins) {
+      box.classList.remove('up', 'down');
+      void box.offsetWidth;
+      box.classList.add(me.coins > lastCoins ? 'up' : 'down');
+    }
+    lastCoins = me.coins;
+  }
+  socket.on('room:state', (room) => { state.room = room; render(); renderMyCoins(room); });
   socket.on('timer', setTimer);
 
   socket.on('draw:segment', drawSegment);

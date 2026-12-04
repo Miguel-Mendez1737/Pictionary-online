@@ -242,6 +242,7 @@ const trivia = require('./games/trivia')(gameHelpers);
 const cartas = require('./games/cartas')(gameHelpers);
 const domino = require('./games/domino')(gameHelpers);
 const rummi = require('./games/rummi')(gameHelpers);
+const wallet = require('./wallet');
 const GAMES = [
   { id: 'garabato', label: 'Adivina el Garabato', short: 'Garabato', emoji: '🎨', colors: null },
   { id: 'basta', label: 'Basta', short: 'Basta', emoji: '✋', colors: ['#e8590c', '#d6336c'] },
@@ -335,11 +336,19 @@ function publicPlayers(room) {
     .map((id) => room.players.get(id))
     .filter(Boolean)
     // username: solo los que tienen cuenta (para poder agregarlos como amigos).
-    .map(({ id, name, avatar, score, guessed, voice, muted, connected, username }) => ({ id, name, avatar, score, guessed, voice, muted, connected, username: username || null }));
+    .map((p) => {
+      const { id, name, avatar, score, guessed, voice, muted, connected, username } = p;
+      return { id, name, avatar, score, guessed, voice, muted, connected, username: username || null, coins: wallet.balance(p) };
+    });
 }
 
 function ranking(room) {
-  return publicPlayers(room).sort((a, b) => b.score - a.score);
+  const list = publicPlayers(room).sort((a, b) => b.score - a.score);
+  // Con apuesta, el podio sigue los puestos reales de la partida (los mismos del bote).
+  const order = room.payout && room.payout.order;
+  if (!order) return list;
+  const pos = (id) => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
+  return list.sort((a, b) => pos(a.id) - pos(b.id));
 }
 
 // Cada jugador recibe su propia "vista" del estado: el dibujante (y quien ya
@@ -375,6 +384,9 @@ function snapshotFor(room, playerId) {
     parchisColors: room.parchisColors || {},
     parchisStyles: room.parchisStyles || {},
     ranking: room.phase === 'gameOver' ? ranking(room) : null,
+    pot: room.bet ? room.bet.pot : 0,
+    entry: wallet.ENTRY,
+    payout: room.phase === 'gameOver' ? room.payout || null : null,
     resultTitle: room.phase === 'gameOver' ? room.resultTitle : null,
     basta: room.phase === 'basta' ? basta.view(room, playerId) : null,
     parchis: room.phase === 'parchis' ? parchis.view(room) : null,
@@ -482,7 +494,70 @@ function revealHint(room) {
   room.revealed.add(hidden[Math.floor(Math.random() * hidden.length)]);
 }
 
+// 🪙 Cobra la entrada (100) a los que juegan y arma el bote.
 function startGame(room) {
+  if (room.bet) refundBet(room); // por si quedó un bote sin repartir
+  room.winnerIds = null;
+  room.placeKey = null;
+  room.payout = null;
+  startGameInner(room);
+  const g = room.settings.game;
+  const state = ['basta', 'parchis', 'trivia', 'cartas', 'domino', 'rummi'].includes(g) ? room[g] : null;
+  const ids = state && Array.isArray(state.seats) ? state.seats.map((s) => s.id) : connectedPlayers(room).map((p) => p.id);
+  const players = ids.map((id) => room.players.get(id)).filter(Boolean);
+  if (players.length < 2) return;
+  const { pot, paid, rescued } = wallet.collect(players);
+  room.bet = { pot, paid, start: Object.fromEntries(players.map((p) => [p.id, p.score])) };
+  if (rescued.length) systemMsg(room, `🛟 ${rescued.join(', ')} ${rescued.length > 1 ? 'se quedaron' : 'se quedó'} sin monedas y ${rescued.length > 1 ? 'recibieron' : 'recibió'} un rescate de ${wallet.RESCUE} 🪙.`, 'info');
+  systemMsg(room, `🪙 Entrada: ${wallet.ENTRY} monedas cada uno. ¡Bote: ${pot} 🪙! Se lo reparten los 3 primeros.`, 'info');
+  syncRoom(room);
+}
+
+function refundBet(room) {
+  const bet = room.bet;
+  room.bet = null;
+  if (!bet) return;
+  for (const id of bet.paid) { const p = room.players.get(id); if (p) wallet.add(p, wallet.ENTRY); }
+}
+
+// Reparte el bote entre los tres primeros, en proporción a su puesto.
+// El orden: primero quien ganó el juego; luego, quien sumó más puntos en esta partida.
+function settleBet(room) {
+  const bet = room.bet;
+  if (!bet) return;
+  const winners = Array.isArray(room.winnerIds) ? room.winnerIds.filter((id) => bet.paid.includes(id)) : [];
+  const gain = (id) => { const p = room.players.get(id); return p ? p.score - (bet.start[id] || 0) : -Infinity; };
+  const present = bet.paid.filter((id) => room.players.has(id));
+  const key = room.placeKey || null; // menor = mejor puesto (lo da el juego: cartas, fichas…)
+  const anyGain = present.some((id) => gain(id) > 0);
+  if (!winners.length && !anyGain) {
+    refundBet(room);
+    systemMsg(room, '🪙 Nadie ganó: se devolvieron las entradas.', 'info');
+    return;
+  }
+  room.bet = null;
+  // Grupos en orden de llegada (los empatados van juntos).
+  const ranked = [];
+  if (winners.length) ranked.push(winners.filter((id) => room.players.has(id)));
+  // Sin orden del juego, quien no sumó puntos en esta partida no gana premio.
+  const score = (id) => (key ? (key[id] ?? Infinity) : -gain(id));
+  const rest = present.filter((id) => !winners.includes(id) && (key ? key[id] !== undefined : gain(id) > 0))
+    .sort((a, b) => score(a) - score(b));
+  for (const id of rest) {
+    const last = ranked[ranked.length - 1];
+    if (last && last.length && !winners.includes(last[0]) && score(last[0]) === score(id)) last.push(id);
+    else ranked.push([id]);
+  }
+  const prizes = wallet.split(bet.pot, ranked.filter((g) => g.length), bet.paid.length).filter((x) => x.amount > 0);
+  prizes.forEach((x) => wallet.add(room.players.get(x.id), x.amount));
+  const order = ranked.flat();
+  present.filter((id) => !order.includes(id)).sort((a, b) => gain(b) - gain(a)).forEach((id) => order.push(id));
+  room.payout = { pot: bet.pot, order, prizes: prizes.map((x) => ({ ...x, name: room.players.get(x.id).name })) };
+  const medal = ['🥇', '🥈', '🥉'];
+  systemMsg(room, `🪙 Bote de ${bet.pot}: ${prizes.map((x) => `${medal[x.place - 1] || ''} ${room.players.get(x.id).name} +${x.amount}`).join(' · ')}`, 'success');
+}
+
+function startGameInner(room) {
   clearTimers(room);
   for (const p of room.players.values()) p.guessed = false; // los puntos se acumulan entre partidas
   room.resultTitle = null;
@@ -638,6 +713,7 @@ function endGame(room) {
   room.drawerId = null;
   room.word = null;
   room.wheel = null;
+  settleBet(room);
   const top = ranking(room)[0];
   if (top && room.settings.game !== 'parchis') systemMsg(room, `🏆 ¡${top.name} gana la partida con ${top.score} puntos!`, 'success');
   syncRoom(room);
@@ -645,6 +721,7 @@ function endGame(room) {
 
 function backToLobby(room, message) {
   clearTimers(room);
+  if (room.bet) { refundBet(room); systemMsg(room, '🪙 La partida no terminó: se devolvieron las entradas.', 'info'); }
   room.phase = 'lobby';
   room.round = 0;
   room.drawerId = null;

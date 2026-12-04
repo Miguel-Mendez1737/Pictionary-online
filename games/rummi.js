@@ -189,6 +189,8 @@ module.exports = function createRummi(h) {
       winner = best.length === 1 ? best[0] : null;
     }
     r.stage = 'over';
+    room.winnerIds = winner ? [winner.id] : [];
+    room.placeKey = Object.fromEntries(active(room).map((s) => [s.id, value(s)])); // menos puntos en la mano, mejor puesto
     let points = 0;
     if (winner) {
       points = active(room).filter((s) => s !== winner).reduce((sum, s) => sum + value(s), 0);
