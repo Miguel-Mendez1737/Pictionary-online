@@ -112,6 +112,19 @@ window.RummiGame = function RummiGame(ctx) {
     }
   });
 
+  // La mesa siempre se ve completa: si no cabe, las fichas de la mesa se achican.
+  function fitTable(box) {
+    const landscape = window.matchMedia('(orientation: landscape) and (max-height: 600px)').matches;
+    const maxH = landscape ? window.innerHeight - 20 : Math.max(160, window.innerHeight * 0.5);
+    let tw = Math.min(34, Math.max(22, Math.floor(box.clientWidth / 11)));
+    box.style.setProperty('--tw', `${tw}px`);
+    while (box.scrollHeight > maxH && tw > 14) {
+      tw -= 1;
+      box.style.setProperty('--tw', `${tw}px`);
+    }
+  }
+  window.addEventListener('resize', () => { const b = $('#rummi-table'); if (b && b.offsetParent) fitTable(b); });
+
   function render(room) {
     const overlay = $('#rummi-overlay');
     if (room.phase === 'gameOver') {
@@ -197,7 +210,7 @@ window.RummiGame = function RummiGame(ctx) {
         tiles.append(b);
       });
       row.append(tiles);
-      row.append(el('span', 'rset-tag', set.length < 3 ? `Faltan ${3 - set.length}` : res.ok ? `✅ ${res.kind} · ${res.value}` : '❌ no vale'));
+      row.append(el('span', 'rset-tag', set.length < 3 ? `Faltan ${3 - set.length}` : res.ok ? `✅ ${res.value}` : '❌ no vale'));
       row.addEventListener('click', () => { if (myTurn && ui.sel) moveTo(si); });
       tableBox.append(row);
       if (myTurn && set.every((t) => ui.fromHand.has(t.id))) newValue += res.ok ? res.value : 0;
@@ -210,6 +223,7 @@ window.RummiGame = function RummiGame(ctx) {
     } else if (!table.length) {
       tableBox.append(el('p', 'muted small', 'La mesa está vacía.'));
     }
+    fitTable(tableBox);
 
     // Botones
     const placed = myTurn ? [...ui.fromHand].length : 0;

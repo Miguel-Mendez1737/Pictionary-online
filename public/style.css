@@ -1664,15 +1664,17 @@ html.navidad #screen-parchis::after {
 }
 
 /* ─── 🀄 Rummi ─── */
-.rummi-table { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: linear-gradient(160deg, #234e70, #173a55); min-height: 120px; max-height: 46vh; overflow-y: auto; }
+.rummi-table { --tw: 34px; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: calc(var(--tw) * .22); padding: 8px; background: linear-gradient(160deg, #234e70, #173a55); min-height: 120px; overflow: hidden; }
+.rummi-table .rtile { width: var(--tw); height: calc(var(--tw) * 1.35); font-size: calc(var(--tw) * .55); border-radius: calc(var(--tw) * .2); }
+.rummi-table .rtile.joker { font-size: calc(var(--tw) * .6); }
 .rummi-table .muted { color: rgba(255, 255, 255, .75); }
-.rset { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 10px; background: rgba(255, 255, 255, .08); border: 2px solid transparent; cursor: default; }
+.rset { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: calc(var(--tw) * .12); border-radius: 10px; background: rgba(255, 255, 255, .08); border: 2px solid transparent; cursor: default; }
 .rset.ok { border-color: rgba(105, 219, 124, .55); }
 .rset.bad { border-color: rgba(255, 135, 135, .8); background: rgba(255, 107, 107, .12); }
 .rset.target { cursor: pointer; box-shadow: 0 0 0 2px rgba(255, 216, 77, .5); }
-.rset-tiles { display: flex; flex-wrap: wrap; gap: 4px; }
-.rset-tag { font-size: .72rem; font-weight: 700; color: #e9ecef; }
-.rset-new { border: 2px dashed rgba(255, 255, 255, .4); background: transparent; color: #fff; border-radius: 10px; padding: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.rset-tiles { display: flex; flex-wrap: nowrap; gap: calc(var(--tw) * .08); }
+.rset-tag { font-size: clamp(.55rem, calc(var(--tw) * .3), .72rem); line-height: 1.1; white-space: nowrap; font-weight: 700; color: #e9ecef; }
+.rset-new { flex: 1 1 100%; border: 2px dashed rgba(255, 255, 255, .4); background: transparent; color: #fff; border-radius: 10px; padding: 6px; font-size: .85rem; font: inherit; font-weight: 700; cursor: pointer; }
 .rset-new.target { border-color: #ffd84d; color: #ffd84d; }
 .rtile {
   width: 34px; height: 46px; border-radius: 7px; border: 0; padding: 0;
@@ -1705,3 +1707,19 @@ html.navidad #screen-parchis::after {
 .emoji-big { font-size: 3rem; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
 .emoji-who { font-size: .72rem; font-weight: 800; background: rgba(0,0,0,.6); color: #fff; padding: 1px 8px; border-radius: 999px; margin-top: 2px; white-space: nowrap; }
 @keyframes emoji-rise { 0% { transform: translateY(30px) scale(.4); opacity: 0; } 12% { transform: translateY(0) scale(1.15); opacity: 1; } 20% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: translateY(-55vh); opacity: 0; } }
+
+/* 📱↔️ Celular en horizontal: la mesa/tablero a la izquierda y el resto a la derecha */
+@media (orientation: landscape) and (max-height: 600px) {
+  #parchis.mini-game, #rummi.mini-game, #domino.mini-game, #cartas.mini-game {
+    max-width: none; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 8px; align-items: start; align-content: start;
+    padding-top: calc(6px + var(--safe-top)); padding-left: calc(10px + env(safe-area-inset-left)); padding-right: calc(70px + env(safe-area-inset-right));
+  }
+  #parchis.mini-game > *, #rummi.mini-game > *, #domino.mini-game > *, #cartas.mini-game > * { grid-column: 2; min-width: 0; margin: 0; }
+  #parchis .parchis-board-wrap, #rummi .rummi-table, #domino .domino-table, #cartas .cartas-table {
+    grid-column: 1; grid-row: 1 / span 12; position: sticky; top: calc(6px + var(--safe-top));
+  }
+  #parchis-board { width: calc(var(--app-h, 100vh) - 16px - var(--safe-top) - var(--safe-bottom)); max-width: 55vw; }
+  #rummi .rummi-table { width: 52vw; max-height: calc(var(--app-h, 100vh) - 16px); }
+  #domino .domino-table, #cartas .cartas-table { width: 48vw; max-height: calc(var(--app-h, 100vh) - 16px); overflow: auto; }
+  .mg-head { padding: 6px 10px; }
+}
