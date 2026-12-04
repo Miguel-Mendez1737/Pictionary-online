@@ -286,9 +286,6 @@ module.exports = function createDomino(h) {
     d.stage = 'over';
     const best = Math.max(...d.teamScores);
     const winTeam = d.teamScores.indexOf(best);
-    room.winnerIds = d.seats.filter((_s, i) => teamOf(room, i) === winTeam).map((s) => s.id);
-    // Puestos: más puntos acumulados; si empatan, menos puntos en la mano.
-    room.placeKey = Object.fromEntries(d.seats.map((s, i) => [s.id, -d.teamScores[teamOf(room, i)] * 1000 + handPips(s.hand || [])]));
     const names = d.seats.map((s, i) => ({ s, i })).filter(({ i }) => teamOf(room, i) === winTeam).map(({ s }) => nameOf(room, s));
     const label = names.join(' y ');
     systemMsg(room, `🏆 ¡${label} ${names.length > 1 ? 'ganaron' : 'ganó'} el Dominó!`, 'success');

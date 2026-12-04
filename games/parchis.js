@@ -796,7 +796,6 @@ module.exports = function createParchis(h) {
     p.stage = 'over';
     p.legal = [];
     p.winner = seat.id;
-    room.winnerIds = [seat.id];
     const player = room.players.get(seat.id);
     if (player) player.score += POINTS_WIN;
     const name = nameOf(room, seat);

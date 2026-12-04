@@ -303,8 +303,6 @@ module.exports = function createCartas(h) {
   function finish(room, seat) {
     const c = C(room);
     c.winner = seat.id;
-    room.winnerIds = [seat.id];
-    room.placeKey = Object.fromEntries(c.seats.filter((s) => !s.gone).map((s) => [s.id, s.hand.length])); // menos cartas, mejor puesto
     clearTimeout(room.gameTimer);
     const player = room.players.get(seat.id);
     if (player) player.score += POINTS_WIN;

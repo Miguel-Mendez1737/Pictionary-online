@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.42.2 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.43.0 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -547,16 +547,9 @@ Dentro de una sala (sala de espera y todos los juegos) hay un botón redondo �
 
 **v1.41.1:** en horizontal, en el Rummi tus fichas quedan debajo de la mesa (ya no tapan el tablero) y el turno y los botones a la derecha.
 
-## 🪙 Monedas y apuestas (v1.42.0)
-
-Monedas de juego (no son dinero real):
-- Cada jugador empieza con **2000 monedas**. Quien tiene cuenta las guarda en su cuenta; un invitado, en su celular.
-- Cada juego cuesta **100 de entrada**. El **bote** es 100 × el número de jugadores.
-- El bote se lo reparten los **3 primeros puestos**: con 4 o más jugadores 🥇60 % · 🥈30 % · 🥉10 %; con 3 jugadores 🥇70 % · 🥈30 %; con 2, el ganador se lo lleva todo.
-- Los puestos son los reales de cada juego (en Dominó, quien queda con menos puntos en la mano; en ONE, menos cartas; en Rummi, menos fichas). El podio final muestra ese mismo orden.
-- Si nadie gana o la partida se cancela, se devuelven las entradas. Si alguien se queda sin monedas, recibe un rescate de 500.
-- Cada jugador ve siempre sus monedas (y el bote en juego) en la esquina de abajo a la derecha.
 
 **v1.42.1 (Rummi):** si se acaba el tiempo del turno con una jugada bien armada, la app la envía sola en vez de hacerte robar (antes se perdía la bajada). Si el servidor rechaza una jugada, el motivo queda escrito arriba de tus fichas.
 
 **v1.42.2 (Rummi):** ahora se pueden tocar **varias fichas de tu mano** a la vez y luego «➕ Grupo nuevo»: quedan todas juntas en el mismo grupo (antes cada ficha quedaba en un grupo aparte y no dejaba bajar).
+
+**v1.43.0:** se quitaron las monedas y las apuestas.
