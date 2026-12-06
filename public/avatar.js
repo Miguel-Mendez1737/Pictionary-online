@@ -81,7 +81,7 @@
     'Ondulado', 'Raya al lado', 'Coleta', 'Trenzas', 'Afro', 'Hacia atrás',
     'Pixie', 'Rastas', 'Copete', 'Dos moños', 'Rapado a los lados', 'Media melena'];
   const FACE_TYPES = ['Normal', 'Ovalada', 'Cuadrada', 'Redonda', 'Alargada', 'Corazón'];
-  const HAT_TYPES = ['Sin gorra', 'Gorra', 'Gorra al revés', 'Gorro de lana', 'Sombrero', 'Boina', 'Sombrero vueltiao', 'Bandana', 'Diadema'];
+  const HAT_TYPES = ['Sin gorra', 'Gorra', 'Gorra al revés', 'Gorro de lana', 'Sombrero', 'Boina', 'Sombrero vueltiao', 'Bandana', 'Diadema', 'Gorro navideño'];
   const ACC_TYPES = ['Ninguno', 'Aretes pequeños', 'Argollas', 'Perlas', 'Aretes largos', 'Piercing en la nariz', 'Audífonos', 'Collar'];
   const BROW_TYPES = ['Naturales', 'Gruesas', 'Finas', 'Arqueadas', 'Rectas'];
   const EYE_TYPES = ['Normales', 'Grandes', 'Almendrados', 'Con pestañas', 'Felices', 'Guiño',
@@ -489,6 +489,16 @@
         + `<path d="M75 39 Q82 38 84 43 Q80 44 76 42 Z M75 41 Q80 46 79 50 Q76 47 74.6 43 Z" fill="${d}"/>`
         + `<g fill="${l}" opacity=".7"><circle cx="38" cy="38.4" r=".8"/><circle cx="50" cy="35.4" r=".8"/><circle cx="62" cy="38" r=".8"/></g>`;
       case 8: return `<path d="M26.4 40 Q50 18 73.6 40" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`; // diadema
+      case 9: { // gorro navideño (rojo con borde blanco y pompón que cae a un lado)
+        const red = '#d62828';
+        const redD = '#a51d1d';
+        return `<path d="M25 40 C25 22 40 11 56 11 C68 11 78 16 84 26 C86 30 83 32 80 30 C76 24 70 21 66 22 C71 27 75 33 75 40 Z" fill="${red}"/>`
+          + `<path d="M60 13 C68 13 76 17 81 24" stroke="${redD}" stroke-width="1" fill="none" opacity=".7"/>`
+          + `<path d="M34 22 Q40 15 50 13" stroke="#fff" stroke-width="1.6" fill="none" opacity=".25" stroke-linecap="round"/>`
+          + `<path d="M22.4 38.4 Q50 31 77.6 38.4 Q79.6 42 77.6 45.4 Q50 38.6 22.4 45.4 Q20.4 42 22.4 38.4 Z" fill="#fbfbf8"/>`
+          + `<g fill="#e6e6e0"><circle cx="30" cy="41.6" r="1.1"/><circle cx="42" cy="39" r="1.1"/><circle cx="56" cy="38.8" r="1.1"/><circle cx="68" cy="40.6" r="1.1"/></g>`
+          + `<circle cx="82.4" cy="30.4" r="5.2" fill="#fbfbf8"/><circle cx="80.6" cy="28.8" r="1.6" fill="#fff"/>`;
+      }
       default: return '';
     }
   }

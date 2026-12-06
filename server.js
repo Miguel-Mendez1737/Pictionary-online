@@ -25,7 +25,7 @@ const PORT = process.env.PORT || 3000;
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 12;
 // Avatar personalizable: cantidad de opciones de cada rasgo (debe coincidir con public/app.js).
-const AVATAR_LIMITS = { skin: 10, hair: 20, hairColor: 20, brows: 5, eyes: 10, eyeColor: 8, lips: 8, beard: 14, bg: 8, shirt: 4, shirtColor: 10, stripeColor: 10, glasses: 14, glassesColor: 10, lens: 7, face: 6, hat: 9, hatColor: 10, acc: 8 };
+const AVATAR_LIMITS = { skin: 10, hair: 20, hairColor: 20, brows: 5, eyes: 10, eyeColor: 8, lips: 8, beard: 14, bg: 8, shirt: 4, shirtColor: 10, stripeColor: 10, glasses: 14, glassesColor: 10, lens: 7, face: 6, hat: 10, hatColor: 10, acc: 8 };
 // Valor cuando un avatar guardado antes no trae ese rasgo (igual que en avatar.js).
 const AVATAR_MISSING = { shirtColor: () => 7, hatColor: () => 1, brows: (g) => (g === 'm' ? 3 : 0), acc: (g) => (g === 'm' ? 1 : 0) };
 

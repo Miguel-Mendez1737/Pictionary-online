@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.43.0 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.43.1 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -553,3 +553,5 @@ Dentro de una sala (sala de espera y todos los juegos) hay un botón redondo �
 **v1.42.2 (Rummi):** ahora se pueden tocar **varias fichas de tu mano** a la vez y luego «➕ Grupo nuevo»: quedan todas juntas en el mismo grupo (antes cada ficha quedaba en un grupo aparte y no dejaba bajar).
 
 **v1.43.0:** se quitaron las monedas y las apuestas.
+
+**v1.43.1:** nuevo gorro para el avatar: 🎅 **Gorro navideño** (rojo con borde blanco y pompón).
