@@ -8,7 +8,7 @@ window.RummiGame = function RummiGame(ctx) {
   'use strict';
   const { $, el, avatarEl, socket, state, toast, vibrate, sfx, speech, announce, gameOverCard } = ctx;
   const RULES = window.RummiRules;
-  const COLOR_HEX = { rojo: '#d6336c', azul: '#1c7ed6', negro: '#212529', naranja: '#e8590c' };
+  const COLOR_HEX = { rojo: '#d6336c', azul: '#1c7ed6', negro: '#212529', naranja: '#2b8a3e' };
 
   const ui = {
     clock: 0, deadline: 0, lastTurnKey: null, sortBy: 'color',
@@ -24,7 +24,7 @@ window.RummiGame = function RummiGame(ctx) {
     b.type = 'button';
     b.style.setProperty('--tc', t.j ? '#7048e8' : COLOR_HEX[t.c]);
     b.textContent = t.j ? '☺' : String(t.n);
-    b.setAttribute('aria-label', t.j ? 'Comodín' : `${t.n} ${t.c}`);
+    b.setAttribute('aria-label', t.j ? 'Comodín' : `${t.n} ${t.c === 'naranja' ? 'verde' : t.c}`);
     return b;
   }
 
