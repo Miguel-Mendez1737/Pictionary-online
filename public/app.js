@@ -486,18 +486,19 @@
     const scroll = panel.scrollTop;
     panel.innerHTML = '';
     const fans = el('div', 'editor-group');
-    fans.append(el('span', 'editor-label', '⚽ Accesorio de tu equipo'));
+    fans.append(el('span', 'editor-label', '⚽ Accesorio Atlético Nacional'));
     const fanGrid = el('div', 'thumb-grid');
     fanGrid.setAttribute('role', 'radiogroup');
     fanGrid.setAttribute('aria-label', 'Accesorio de tu equipo');
     Avatar.FANS.forEach((name, fan) => {
+      if (Avatar.HIDDEN.includes(fan)) return;
       const btn = el('button', 'thumb');
       btn.type = 'button';
       btn.title = name;
       btn.setAttribute('role', 'radio');
       btn.setAttribute('aria-checked', String(a.fan === fan));
       btn.classList.toggle('selected', a.fan === fan);
-      btn.append(avatarEl({ ...a, fan }, 'thumb'), el('span', 'thumb-name', name.replace('Pasamontañas', 'Pasam.')));
+      btn.append(avatarEl({ ...a, fan }, 'thumb'), el('span', 'thumb-name', name.replace(' Nacional', '').replace('Pasamontañas', 'Pasam.')));
       btn.addEventListener('click', () => setAvatar({ fan }));
       fanGrid.append(btn);
     });

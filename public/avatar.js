@@ -9,16 +9,20 @@
 
   const NAMES = [
     'Perilla', 'Sonrisa', 'Rizos y lentes', 'Barbudo', 'Rubio', 'Don Canas',
-    'Pelo largo', 'Gorra roja', 'Rastas', 'Cresta', 'Santa', 'Vaquero',
+    'Pelo largo', 'Gorra roja', 'Rastas', 'Cresta', 'Barba negra', 'Bigote',
     'Ondas', 'Afro', 'Corte recto', 'Pelirroja', 'Trenza', 'Doña Canas',
-    'Morado', 'Trencitas', 'Moños rosa', 'Navideña', 'Audífonos', 'Cachucha'
+    'Morado', 'Trencitas', 'Moños rosa', 'Pelo negro', 'Pelo azul', 'Coleta'
   ];
   const COUNT = NAMES.length;
 
   // Accesorios de hincha: cada uno es una foto del personaje con la prenda puesta
   // (colores e iniciales del equipo, sin escudos). El 0 es sin accesorio; los nuevos se agregan AL FINAL.
-  const FANS = ['Sin accesorio', 'Gorra Cali', 'Gorro Cali', 'Sombrero Cali', 'Pasamontañas Cali'];
-  const FAN_FILES = ['', 'cali/gorra', 'cali/gorro', 'cali/sombrero', 'cali/pasa'];
+  const FANS = ['Sin accesorio', 'Gorra Cali', 'Gorro Cali', 'Sombrero Cali', 'Pasamontañas Cali',
+    'Gorra Nacional', 'Gorro Nacional', 'Sombrero Nacional', 'Pasamontañas Nacional'];
+  const FAN_FILES = ['', 'cali/gorra', 'cali/gorro', 'cali/sombrero', 'cali/pasa',
+    'nacional/gorra', 'nacional/gorro', 'nacional/sombrero', 'nacional/pasa'];
+  // Ocultos hasta rehacerlos con la ropa normal: conservan su número pero no se muestran.
+  const HIDDEN = [1, 2, 3, 4];
   const photo = (pic, fan) => (fan ? `/avatars/${FAN_FILES[fan]}-p${pic}.jpg` : `/avatars/p${pic}.jpg`);
   const sexOf = (pic) => (pic > 12 ? 'm' : 'h');
 
@@ -32,7 +36,7 @@
       pic = (src.g === 'm' ? 13 : 1) + (Math.abs(n) % 12);
     }
     const fan = parseInt(src.fan, 10);
-    return { g: sexOf(pic), pic, fan: fan >= 1 && fan < FANS.length ? fan : 0 };
+    return { g: sexOf(pic), pic, fan: fan >= 1 && fan < FANS.length && !HIDDEN.includes(fan) ? fan : 0 };
   }
 
   const random = () => normalize({ pic: 1 + Math.floor(Math.random() * COUNT) });
@@ -42,5 +46,5 @@
     return `<svg class="av-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><image href="${photo(pic, fan)}" width="100" height="100"/></svg>`;
   }
 
-  window.Avatar = { NAMES, FANS, normalize, random, render };
+  window.Avatar = { NAMES, FANS, HIDDEN, normalize, random, render };
 })();
