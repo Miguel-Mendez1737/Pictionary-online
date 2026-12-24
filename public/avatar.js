@@ -344,7 +344,7 @@
           + `<circle cx="${x + out * 0.2}" cy="49.9" r="${ir * 0.42}" fill="#120c10"/>`
           + `<path d="M${x - w} ${49 - h * 0.4} Q${x} ${46 - h * 0.7} ${x + w} ${49 - h * 0.4} L${x + w} 40 L${x - w} 40 Z" fill="#000" opacity=".14"/></g>`
           + `<circle cx="${x + 1}" cy="48.8" r=".85" fill="#fff"/><circle cx="${x - 1.1}" cy="51.1" r=".4" fill="#fff" opacity=".8"/>`
-          + `<path d="M${x - w - 0.3} 50.2 Q${x - w * 0.15} ${50.2 - h * 1.7 - tilt - 0.3} ${x + w + 0.3} ${49.9 - tilt * out * 0.6}" stroke="${line}" stroke-width="${lashes ? 1.7 : 1.25}" fill="none" stroke-linecap="round"/>`
+          + `<path d="M${x - w - 0.3} 50.2 Q${x - w * 0.15} ${50.2 - h * 1.7 - tilt - 0.3} ${x + w + 0.3} ${49.9 - tilt * out * 0.6}" stroke="${line}" stroke-width="${lashes ? 1.15 : 0.85}" fill="none" stroke-linecap="round"/>`
           + (crease ? `<path d="M${x - w * 0.85} ${47.8 - h * 0.62} Q${x} ${45.4 - h * 0.7} ${x + w * 0.9} ${47.6 - h * 0.62}" stroke="${lid}" stroke-width=".7" fill="none" opacity=".55" stroke-linecap="round"/>` : '')
           + `<path d="M${x - w * 0.7} ${50.2 + h * 0.85} Q${x} ${50.2 + h * 1.3} ${x + w * 0.75} ${50.2 + h * 0.8}" stroke="${lid}" stroke-width=".55" fill="none" opacity=".45"/>`
           + (lashes ? `<g stroke="${line}" stroke-width=".55" stroke-linecap="round" fill="none"><path d="M${x + out * w} ${49.9 - tilt} q${out * 1.2} -.2 ${out * 1.9} -1.3"/><path d="M${x + out * w * 0.8} ${48.4 - h * 0.55} q${out * 0.9} -.5 ${out * 1.3} -1.7"/><path d="M${x + out * w * 0.5} ${47.2 - h * 0.7} q${out * 0.5} -.6 ${out * 0.7} -1.7"/><path d="M${x + out * w * 0.15} ${46.9 - h * 0.78} q${out * 0.2} -.7 ${out * 0.2} -1.6"/></g>` : '');
@@ -376,7 +376,10 @@
         default: return human(); // normales
       }
     };
-    return `<g class="av-eyes">${one(40.5, 'l')}${one(59.5, 'r')}</g>`;
+    const big = (x, k) => `<g transform="translate(${x} 50.4) scale(1.3) translate(${-x} -50)">${one(x, k)}`
+      + (type === 4 || (type === 5 && x > 50) ? '' : `<ellipse cx="${x - 1.3}" cy="48.4" rx="1.15" ry="1.35" fill="#fff"/><circle cx="${x + 1.5}" cy="51.5" r=".55" fill="#fff" opacity=".9"/>`)
+      + '</g>';
+    return `<g class="av-eyes">${big(40.3, 'l')}${big(59.7, 'r')}</g>`;
   }
 
   // ─── Boca ────────────────────────────────────────────────────────────────
@@ -523,9 +526,9 @@
   // La cabeza se dibuja reducida (90 %) para dejar ver cuello y hombros;
   // los recortes ya consideran esa escala.
   const CROPS = {
-    full: '0 0 100 100', eyes: '32 34.5 36 21', mouth: '36 47.3 28 18',
-    beard: '24 38 52 44', hair: '14 4 72 72', shirt: '18 36 64 64', glasses: '29 31 42 24',
-    face: '18 10 64 66', hat: '6 0 88 60', acc: '10 10 80 80'
+    full: '0 0 100 100', eyes: '28.5 34 43 25', mouth: '36 53 28 18',
+    beard: '22 40 56 46', hair: '11 2 78 78', shirt: '18 36 64 64', glasses: '26 31 48 28',
+    face: '15 9 70 71', hat: '2 0 96 64', acc: '8 9 84 84'
   };
   let uid = 0;
 
@@ -588,7 +591,8 @@
 <defs>
   <linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(hairC, 1.25)}"/><stop offset=".5" stop-color="${hairC}"/><stop offset="1" stop-color="${shade(hairC, 0.72)}"/></linearGradient>
   <radialGradient id="${id}i" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="${shade(iris, 1.35)}"/><stop offset=".6" stop-color="${iris}"/><stop offset="1" stop-color="${shade(iris, 0.55)}"/></radialGradient>
-  <radialGradient id="${id}k" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="${shade(skin, 1.06)}"/><stop offset=".7" stop-color="${skin}"/><stop offset="1" stop-color="${skinShade}"/></radialGradient>
+  <radialGradient id="${id}k" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${shade(skin, 1.12)}"/><stop offset=".5" stop-color="${skin}"/><stop offset="1" stop-color="${shade(skin, 0.8)}"/></radialGradient>
+  <radialGradient id="${id}v" cx=".5" cy=".4" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1b1640" stop-opacity=".18"/></radialGradient>
   <radialGradient id="${id}b" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   <clipPath id="${id}f"><path d="${face}"/></clipPath>
   <filter id="${id}s1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
@@ -597,11 +601,12 @@
 </defs>
 <rect x="0" y="0" width="100" height="100" fill="${bg.c}"/>
 <rect x="0" y="0" width="100" height="100" fill="url(#${id}b)"/>
+<rect x="0" y="0" width="100" height="100" fill="url(#${id}v)"/>
 <path d="M42.5 64 L57.5 64 L58 84 Q50 88 42 84 Z" fill="${skinShade}"/>
 <path d="M41.6 66 Q50 80 58.4 66 L58.4 78 Q50 84 41.6 78 Z" fill="${skinDeep}" opacity=".55" filter="url(#${id}s2)"/>
 ${shirt(a, id)}
 ${a.acc === 7 ? `<path d="M41 77 Q50 89 59 77" stroke="#e1b84a" stroke-width=".9" fill="none"/><circle cx="50" cy="84.2" r="1.8" fill="${hatC}" stroke="#e1b84a" stroke-width=".6"/>` : ''}
-<g class="av-head"><g transform="translate(50 43) scale(.9) translate(-50 -48)">
+<g class="av-head"><g transform="translate(50 44.5) scale(.99) translate(-50 -48)">
 ${hairBack(a.hair, hairFill)}
 <path d="M29 46 Q23.6 44.6 23.8 51.4 Q24.4 57.6 30 57.6 Z" fill="${skinShade}"/><path d="M71 46 Q76.4 44.6 76.2 51.4 Q75.6 57.6 70 57.6 Z" fill="${skinShade}"/>
 <path d="M27.4 48.6 Q25.8 51.4 28 55" stroke="${skinDeep}" stroke-width=".7" fill="none" opacity=".6"/><path d="M72.6 48.6 Q74.2 51.4 72 55" stroke="${skinDeep}" stroke-width=".7" fill="none" opacity=".6"/>
@@ -614,6 +619,7 @@ ${hairBack(a.hair, hairFill)}
     <ellipse cx="50" cy="33" rx="12" ry="5" fill="#fff" opacity=".2"/>
     ${BANG_SHADOW.has(a.hair) ? `<path d="M22 34 L78 34 L78 42 Q63 46 50 44.6 Q37 46 22 42 Z" fill="${skinDeep}" opacity=".4"/>` : ''}
   </g>
+  <path d="${face}" fill="none" stroke="#fff1d6" stroke-width="3.2" opacity=".55" transform="translate(-2.2 -.6)" filter="url(#${id}s1)"/>
   <g filter="url(#${id}s1)">
     <ellipse cx="40.5" cy="46.6" rx="6.2" ry="2.2" fill="${skinDeep}" opacity=".28"/><ellipse cx="59.5" cy="46.6" rx="6.2" ry="2.2" fill="${skinDeep}" opacity=".28"/>
     <path d="M48.2 47.5 Q47.2 54 46.4 57.4" stroke="${skinDeep}" stroke-width="1.8" fill="none" opacity=".4"/>
@@ -623,16 +629,16 @@ ${hairBack(a.hair, hairFill)}
   </g>
 </g>
 ${a.acc >= 1 && a.acc <= 5 ? accHead(a.acc, hatC) : ''}
-<g filter="url(#${id}s2)"><ellipse cx="36" cy="60" rx="5" ry="2.8" fill="#f07a8a" opacity="${anime ? 0.4 : 0.24}"/><ellipse cx="64" cy="60" rx="5" ry="2.8" fill="#f07a8a" opacity="${anime ? 0.4 : 0.24}"/></g>
+<g filter="url(#${id}s2)"><ellipse cx="35.6" cy="59.6" rx="6" ry="3.8" fill="#ff6d7d" opacity="${anime ? 0.5 : 0.4}"/><ellipse cx="64.4" cy="59.6" rx="6" ry="3.8" fill="#ff6d7d" opacity="${anime ? 0.5 : 0.4}"/></g>
 ${beard(a.beard, hairC)}
 <ellipse cx="50" cy="57.4" rx="3.1" ry="2.2" fill="${skinShade}" opacity=".7" filter="url(#${id}s1)"/>
 <path d="M46.6 58.2 Q47.2 59.9 48.9 59.5 M53.4 58.2 Q52.8 59.9 51.1 59.5" stroke="${skinDeep}" stroke-width=".9" fill="none" stroke-linecap="round"/>
-<ellipse cx="50.6" cy="56.6" rx="1.4" ry=".9" fill="#fff" opacity=".35" filter="url(#${id}s1)"/>
-${mouth(a.lips, lip, skin)}
-${[0, 2, 3, 6].includes(a.lips) ? `<ellipse cx="51" cy="66.8" rx="2.2" ry=".7" fill="#fff" opacity=".45" filter="url(#${id}s1)"/>` : ''}
+<circle cx="49.2" cy="56.4" r="1.2" fill="#fff" opacity=".6" filter="url(#${id}s1)"/>
+<g transform="translate(50 66) scale(1.12) translate(-50 -66)">${mouth(a.lips, lip, skin)}
+${[0, 2, 3, 6].includes(a.lips) ? `<ellipse cx="51" cy="66.8" rx="2.2" ry=".7" fill="#fff" opacity=".45" filter="url(#${id}s1)"/>` : ''}</g>
 ${eyes(a.eyes, `url(#${id}i)`, '#231a22', skinDeep, id, a.g === 'm')}
-${brows(a.brows, browColor, anime)}
-${glasses(a.glasses, FRAME_COLORS[a.glassesColor].c, LENSES[a.lens].c)}
+<g transform="translate(0 -3)">${brows(a.brows, browColor, anime)}</g>
+<g transform="translate(50 50) scale(1.2) translate(-50 -50)">${glasses(a.glasses, FRAME_COLORS[a.glassesColor].c, LENSES[a.lens].c)}</g>
 ${hairFront(a.hair, hairFill, hairC)}
 ${a.hair === 0 && !a.hat ? `<ellipse cx="44" cy="30" rx="7" ry="3" fill="#fff" opacity=".2"/>` : ''}
 ${a.acc === 6 ? accHead(6, hatC) : ''}
