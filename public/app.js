@@ -1077,7 +1077,10 @@
       b.setAttribute('aria-checked', String(room.settings.game === g.id));
       b.disabled = !host;
       b.append(el('span', 'game-emoji', g.emoji), el('span', 'game-name', g.short));
-      b.addEventListener('click', () => { if (room.settings.game !== g.id) { vibrate(10); sendSettings({ game: g.id }); } });
+      b.addEventListener('click', () => {
+        if (room.settings.game !== g.id) { vibrate(10); sendSettings({ game: g.id }); }
+        else window.GameIntro.show(g.id);
+      });
       box.append(b);
     });
   }
@@ -2017,6 +2020,10 @@
     if (room.phase === 'lobby') {
       showScreen('screen-lobby');
       renderLobby(room);
+      // Al cambiar de juego, todos en la sala ven su presentación en 3D.
+      const pick = `${room.code}|${room.settings.game}`;
+      if (state.introPick && state.introPick !== pick && state.introPick.startsWith(`${room.code}|`)) window.GameIntro.show(room.settings.game);
+      state.introPick = pick;
     } else if (game === 'basta') {
       showScreen('screen-basta');
       bastaUI.render(room);
