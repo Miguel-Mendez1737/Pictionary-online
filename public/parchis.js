@@ -257,6 +257,32 @@ window.ParchisGame = function ParchisGame(ctx) {
   }
 
   // ─── Fichas ───
+  // La ficha avanza (o retrocede) saltando casilla por casilla.
+  function hop(g, seat, i, from, to, end) {
+    if (g._anim) g._anim.cancel();
+    if (from === -1 || to === -1 || !g.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Índice continuo: -2 es la casilla justo antes de la salida (0).
+    const idx = (s) => (s < -1 ? s + 1 : s);
+    const a = idx(from);
+    const b = idx(Math.min(to, G.goal));
+    const n = Math.abs(b - a);
+    if (n < 1 || n > 14) return;
+    const at = ([x, y], s = 1) => `translate(${x}px, ${y}px) scale(${s})`;
+    let last = pieceCenter(seat.arm, from, i, seat.lanes[i]);
+    const frames = [{ transform: at(last) }];
+    for (let k = 1; k <= n; k++) {
+      const q = a + Math.sign(b - a) * k;
+      const next = k === n ? end : pieceCenter(seat.arm, q < 0 ? q - 1 : q, i, seat.lanes[i]);
+      frames.push({ transform: at([(last[0] + next[0]) / 2, (last[1] + next[1]) / 2 - 0.55], 1.25) }, { transform: at(next) });
+      last = next;
+    }
+    g.style.transition = 'none';
+    ui.layer.append(g);
+    const anim = g.animate(frames, { duration: Math.min(1800, n * 190), easing: 'linear' });
+    g._anim = anim;
+    anim.onfinish = anim.oncancel = () => { if (g._anim === anim) { g._anim = null; g.style.transition = ''; } };
+  }
+
   function renderPieces(p, myTurn) {
     const seen = new Set();
     // posición -> jugada que acepta el servidor (se prefiere robar cielo si se puede)
@@ -304,7 +330,10 @@ window.ParchisGame = function ParchisGame(ctx) {
           g.append(svg('circle', { class: 'pc-ring', r: 0.62 }));
           const shape = svg('g', { class: 'pc-shape' });
           shape.innerHTML = window.parchisPieceSVG(seat.style, seat.color.hex);
-          g.append(shape, svg('circle', { class: 'pc-hit', r: 0.6, fill: 'transparent' }));
+          // Canto (la misma forma más oscura, un poco más abajo) y sombra en el piso.
+          const side = svg('g', { class: 'pc-side' });
+          side.innerHTML = shape.innerHTML.replace(/pc-body/g, 'pc-edge');
+          g.append(svg('ellipse', { class: 'pc-floor', cx: 0.08, cy: 0.42, rx: 0.42, ry: 0.17 }), side, shape, svg('circle', { class: 'pc-hit', r: 0.6, fill: 'transparent' }));
           g.addEventListener('click', () => {
             if (!g.classList.contains('can-move') || !g._move) return;
             const m = g._move;
@@ -315,6 +344,9 @@ window.ParchisGame = function ParchisGame(ctx) {
           ui.layer.append(g);
           ui.pieces.set(id, g);
         }
+        const prev = g._steps;
+        g._steps = steps;
+        if (prev !== undefined && prev !== steps) hop(g, seat, i, prev, steps, [x, y]);
         g.style.transform = `translate(${x}px, ${y}px)`;
         g.classList.toggle('small', steps >= G.goal);
         const mine = seat.id === state.me;
@@ -339,8 +371,24 @@ window.ParchisGame = function ParchisGame(ctx) {
       if (n && PIPS[n].includes(c)) dot.className = 'on';
       f.append(dot);
     }
-    if (!n) f.append(el('b', 'die-q', '🎲'));
     return f;
+  }
+
+  // 🎲 Cubo 3D: las 6 caras; data-v gira el cubo para dejar ese número al frente.
+  function cube(n) {
+    const scene = el('span', 'die-scene');
+    const tilt = el('span', 'die-tilt');
+    const c = el('span', 'die-cube');
+    c.dataset.v = n || 1;
+    for (let v = 1; v <= 6; v++) {
+      const f = face(v);
+      f.classList.add(`f${v}`);
+      c.append(f);
+    }
+    tilt.append(c);
+    scene.append(tilt);
+    if (!n) scene.append(el('b', 'die-q', '?'));
+    return scene;
   }
 
   // values: lo que muestra cada dado; opts.canRoll / opts.pick (índices elegibles)
@@ -349,7 +397,7 @@ window.ParchisGame = function ParchisGame(ctx) {
     values.forEach((n, i) => {
       const b = el('button', 'die');
       b.type = 'button';
-      b.append(face(n));
+      b.append(cube(n));
       if (opts.canRoll) {
         b.classList.add('ready');
         b.setAttribute('aria-label', 'Tirar los dados');
@@ -374,17 +422,18 @@ window.ParchisGame = function ParchisGame(ctx) {
     ui.rolling = true;
     let n = 0;
     clearInterval(ui.rollTimer);
+    // Los cubos aparecen rodando y al final caen en el número que salió.
+    drawDice(final);
+    diceBox.querySelectorAll('.die').forEach((d) => d.classList.add('rolling'));
     ui.rollTimer = setInterval(() => {
-      drawDice(final.map(() => 1 + Math.floor(Math.random() * 6)));
-      diceBox.querySelectorAll('.die').forEach((d) => d.classList.add('rolling'));
       sfx.tick();
-      if (++n >= 7) {
+      if (++n >= 9) {
         clearInterval(ui.rollTimer);
         ui.rolling = false;
         if (final.length === 2 ? final[0] === final[1] : final[0] === 6) sfx.beep(990, 0.12, 'triangle', 0.06);
         done();
       }
-    }, 70);
+    }, 90);
   }
 
   // ─── 🌬️ Soplar: cualquiera lo toca y el servidor revisa si es cierto ───

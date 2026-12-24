@@ -1741,3 +1741,41 @@ html.navidad #screen-parchis::after {
   #rummi .mg-head .muted { display: none; }
 }
 @media (orientation: landscape) and (max-height: 600px) { .emoji-dock { bottom: calc(8px + env(safe-area-inset-bottom)); } .emoji-fab { width: 42px; height: 42px; font-size: 1.4rem; } }
+
+/* ─── 🎲 Parchís en 3D ─── */
+.parchis-board-wrap { perspective: 1100px; }
+#parchis-board {
+  transform: rotateX(20deg) scale(.94);
+  transform-origin: 50% 60%;
+  box-shadow: 0 0 0 4px #fff, 0 5px 0 4px #c9a46a, 0 12px 0 4px #9c7840, 0 26px 26px rgba(35, 36, 58, .35);
+  margin-bottom: 10px;
+}
+.pc-floor { fill: rgba(20, 20, 40, .28); pointer-events: none; }
+.pc-side { transform: translateY(.12px); filter: brightness(.55); pointer-events: none; }
+.pc.small .pc-side, .pc.small .pc-floor { transform: scale(.6); }
+
+/* Dados: cubos */
+.dice-box .die, .die { position: relative; display: grid; place-items: center; padding: 0; background: var(--surface); }
+.die-scene { position: relative; width: 36px; height: 36px; perspective: 220px; pointer-events: none; }
+.die-tilt, .die-cube { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-style: preserve-3d; }
+.die-tilt { transform: rotateX(-22deg) rotateY(-24deg); }
+.die-cube .die-face { position: absolute; top: 0; left: 0; padding: 3px; box-sizing: border-box; border-radius: 6px; border: 1px solid #b9bccd; background: #fff; }
+.die-cube .die-face i { width: 7px; height: 7px; }
+.die-cube .f1 { transform: translateZ(18px); }
+.die-cube .f6 { transform: rotateY(180deg) translateZ(18px); }
+.die-cube .f3 { transform: rotateY(90deg) translateZ(18px); background: #e4e6f0; }
+.die-cube .f4 { transform: rotateY(-90deg) translateZ(18px); background: #e4e6f0; }
+.die-cube .f2 { transform: rotateX(90deg) translateZ(18px); background: #f1f2f8; }
+.die-cube .f5 { transform: rotateX(-90deg) translateZ(18px); background: #d8dbe8; }
+.die-cube[data-v="6"] { transform: rotateY(180deg); }
+.die-cube[data-v="3"] { transform: rotateY(-90deg); }
+.die-cube[data-v="4"] { transform: rotateY(90deg); }
+.die-cube[data-v="2"] { transform: rotateX(-90deg); }
+.die-cube[data-v="5"] { transform: rotateX(90deg); }
+.die.rolling { animation: die-bounce .42s ease-in-out infinite; }
+.die.rolling .die-cube { animation: die-tumble .8s linear infinite; }
+.die.rolling + .die.rolling .die-cube { animation-direction: reverse; }
+.die-scene .die-q { font-size: 1.3rem; color: #23243a; transform: translate3d(-3px, 3px, 40px); }
+.die-scene:has(.die-q) .die-face i { visibility: hidden; }
+@keyframes die-tumble { from { transform: rotateX(0) rotateY(0) rotateZ(0); } to { transform: rotateX(360deg) rotateY(720deg) rotateZ(360deg); } }
+@keyframes die-bounce { 50% { transform: translateY(-9px); } }
