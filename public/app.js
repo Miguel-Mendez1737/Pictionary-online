@@ -21,7 +21,6 @@
     dominoInfo: null,   // opciones del Dominó
     rummiInfo: null,    // opciones del Rummi
     avatar: null,       // avatar personalizado (ver avatar.js)
-    editorTab: 'base',
     account: null,      // perfil de la cuenta si inició sesión
     editing: false,     // ventana "Editar perfil" abierta
     tool: { size: 4, eraser: false, color: '#111111' },
@@ -453,18 +452,7 @@
   const nameInput = $('#name-input');
   const roomInput = $('#room-input');
 
-  // ─── Editor de avatar: pestañas por rasgo, miniaturas y muestras de color ──
-  const EDITOR_TABS = [
-    { id: 'base', icon: '🧑', label: 'Sexo y piel' },
-    { id: 'hair', icon: '💇', label: 'Cabello' },
-    { id: 'eyes', icon: '👁️', label: 'Ojos' },
-    { id: 'glasses', icon: '🕶️', label: 'Lentes' },
-    { id: 'mouth', icon: '👄', label: 'Labios' },
-    { id: 'beard', icon: '🧔', label: 'Barba', onlyMen: true },
-    { id: 'shirt', icon: '👕', label: 'Playera' },
-    { id: 'acc', icon: '🧢', label: 'Accesorios' }
-  ];
-
+  // ─── Editor de avatar: galería de personajes ───────────────────────────────
   function setAvatar(patch) {
     state.avatar = Avatar.normalize({ ...state.avatar, ...patch });
     if (!state.editing) storage.set('pictionary:avatar', JSON.stringify(state.avatar));
@@ -472,127 +460,35 @@
     renderAvatarEditor();
   }
 
-  // Grupo de opciones: miniaturas del avatar con esa variante aplicada.
-  function thumbGroup(title, key, names, crop) {
-    const wrap = el('div', 'editor-group');
-    wrap.append(el('span', 'editor-label', title));
-    const grid = el('div', 'thumb-grid');
-    grid.setAttribute('role', 'radiogroup');
-    grid.setAttribute('aria-label', title);
-    names.forEach((name, i) => {
-      const btn = el('button', 'thumb');
-      btn.type = 'button';
-      btn.setAttribute('role', 'radio');
-      btn.setAttribute('aria-checked', String(state.avatar[key] === i));
-      btn.setAttribute('aria-label', name);
-      btn.title = name;
-      btn.classList.toggle('selected', state.avatar[key] === i);
-      const preview = { ...state.avatar, [key]: i };
-      if (key === 'beard' && i === 0) preview.beard = 0;
-      btn.append(avatarEl(preview, 'thumb', crop), el('span', 'thumb-name', name));
-      btn.addEventListener('click', () => setAvatar({ [key]: i }));
-      grid.append(btn);
-    });
-    wrap.append(grid);
-    return wrap;
-  }
-
-  // Grupo de colores: círculos de muestra.
-  function swatchGroup(title, key, colors) {
-    const wrap = el('div', 'editor-group');
-    wrap.append(el('span', 'editor-label', `${title}: ${colors[state.avatar[key]].name}`));
-    const row = el('div', 'swatches');
-    row.setAttribute('role', 'radiogroup');
-    row.setAttribute('aria-label', title);
-    colors.forEach((c, i) => {
-      const btn = el('button', 'swatch');
-      btn.type = 'button';
-      btn.setAttribute('role', 'radio');
-      btn.setAttribute('aria-checked', String(state.avatar[key] === i));
-      btn.setAttribute('aria-label', c.name);
-      btn.title = c.name;
-      btn.style.setProperty('--sw', c.sw || c.c);
-      btn.classList.toggle('selected', state.avatar[key] === i);
-      btn.addEventListener('click', () => setAvatar({ [key]: i }));
-      row.append(btn);
-    });
-    wrap.append(row);
-    return wrap;
-  }
-
   function renderAvatarEditor() {
     const a = state.avatar;
     const preview = $('#avatar-preview');
     preview.innerHTML = '';
     preview.append(avatarEl(a, 'xl'));
-
-    if (a.g === 'm' && state.editorTab === 'beard') state.editorTab = 'base';
-    const tabs = $('#editor-tabs');
-    tabs.innerHTML = '';
-    EDITOR_TABS.filter((t) => !(t.onlyMen && a.g === 'm')).forEach((t) => {
-      const b = el('button', 'editor-tab');
-      b.append(el('span', 'tab-icon', t.icon), el('span', 'tab-label', t.label));
-      b.type = 'button';
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', String(state.editorTab === t.id));
-      b.classList.toggle('active', state.editorTab === t.id);
-      b.addEventListener('click', () => { state.editorTab = t.id; renderAvatarEditor(); });
-      tabs.append(b);
-    });
-
     const panel = $('#editor-panel');
+    const scroll = panel.scrollTop;
     panel.innerHTML = '';
-    const S = Avatar.SPEC;
-    switch (state.editorTab) {
-      case 'hair':
-        panel.append(thumbGroup('Tipo de cabello', 'hair', S.hair, 'hair'), swatchGroup('Color de cabello', 'hairColor', S.hairColor));
-        break;
-      case 'eyes':
-        panel.append(thumbGroup('Tipo de ojos', 'eyes', S.eyes, 'eyes'), swatchGroup('Color de ojos', 'eyeColor', S.eyeColor), thumbGroup('Cejas', 'brows', S.brows, 'eyes'));
-        break;
-      case 'glasses':
-        panel.append(thumbGroup('Tipo de lentes', 'glasses', S.glasses, 'glasses'));
-        if (a.glasses > 0) panel.append(swatchGroup('Color del marco', 'glassesColor', S.glassesColor), swatchGroup('Cristales', 'lens', S.lens));
-        break;
-      case 'mouth':
-        panel.append(thumbGroup('Tipo de labios', 'lips', S.lips, 'mouth'));
-        break;
-      case 'beard':
-        panel.append(thumbGroup('Barba', 'beard', S.beard, 'beard'));
-        break;
-      case 'shirt':
-        panel.append(thumbGroup('Playera', 'shirt', S.shirt, 'shirt'), swatchGroup('Color', 'shirtColor', S.shirtColor));
-        if (a.shirt > 0) panel.append(swatchGroup('Color de las rayas', 'stripeColor', S.stripeColor));
-        break;
-      case 'acc':
-        panel.append(thumbGroup('Gorra o sombrero', 'hat', S.hat, 'hat'));
-        if (a.hat > 0 || a.acc === 4 || a.acc === 6 || a.acc === 7) panel.append(swatchGroup('Color de la gorra y los accesorios', 'hatColor', S.hatColor));
-        panel.append(thumbGroup('Accesorios', 'acc', S.acc, 'acc'));
-        break;
-      default: {
-        const sex = el('div', 'editor-group');
-        sex.append(el('span', 'editor-label', 'Sexo'));
-        const seg = el('div', 'segmented');
-        seg.setAttribute('role', 'radiogroup');
-        seg.setAttribute('aria-label', 'Sexo');
-        [['h', '👨 Hombre'], ['m', '👩 Mujer']].forEach(([g, label]) => {
-          const b = el('button', 'seg-btn', label);
-          b.type = 'button';
-          b.setAttribute('role', 'radio');
-          b.setAttribute('aria-checked', String(a.g === g));
-          b.classList.toggle('active', a.g === g);
-          // Al cambiar de sexo se proponen rasgos típicos; todo sigue siendo editable.
-          b.addEventListener('click', () => {
-            if (a.g === g) return;
-            const d = Avatar.DEFAULTS[g];
-            setAvatar({ g, hair: d.hair, eyes: d.eyes, lips: d.lips, beard: 0 });
-          });
-          seg.append(b);
-        });
-        sex.append(seg);
-        panel.append(sex, thumbGroup('Forma de la cara', 'face', S.face, 'face'), swatchGroup('Color de piel', 'skin', S.skin), swatchGroup('Fondo', 'bg', S.bg));
+    [['👨 Hombres', 1], ['👩 Mujeres', 13]].forEach(([title, first]) => {
+      const wrap = el('div', 'editor-group');
+      wrap.append(el('span', 'editor-label', title));
+      const grid = el('div', 'thumb-grid');
+      grid.setAttribute('role', 'radiogroup');
+      grid.setAttribute('aria-label', title);
+      for (let pic = first; pic < first + 12; pic++) {
+        const name = Avatar.NAMES[pic - 1];
+        const btn = el('button', 'thumb');
+        btn.type = 'button';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', String(a.pic === pic));
+        btn.classList.toggle('selected', a.pic === pic);
+        btn.append(avatarEl({ pic }, 'thumb'), el('span', 'thumb-name', name));
+        btn.addEventListener('click', () => setAvatar({ pic }));
+        grid.append(btn);
       }
-    }
+      wrap.append(grid);
+      panel.append(wrap);
+    });
+    panel.scrollTop = scroll;
   }
 
   // ─── Cuentas: registrarse / iniciar sesión para no repetir la creación ─────
