@@ -468,6 +468,24 @@
     const panel = $('#editor-panel');
     const scroll = panel.scrollTop;
     panel.innerHTML = '';
+    const fans = el('div', 'editor-group');
+    fans.append(el('span', 'editor-label', '⚽ Accesorio de tu equipo'));
+    const fanGrid = el('div', 'thumb-grid');
+    fanGrid.setAttribute('role', 'radiogroup');
+    fanGrid.setAttribute('aria-label', 'Accesorio de tu equipo');
+    Avatar.FANS.forEach((name, fan) => {
+      const btn = el('button', 'thumb');
+      btn.type = 'button';
+      btn.title = name;
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', String(a.fan === fan));
+      btn.classList.toggle('selected', a.fan === fan);
+      btn.append(avatarEl({ ...a, fan }, 'thumb'), el('span', 'thumb-name', name.replace('Pasamontañas', 'Pasam.')));
+      btn.addEventListener('click', () => setAvatar({ fan }));
+      fanGrid.append(btn);
+    });
+    fans.append(fanGrid);
+    panel.append(fans);
     [['👨 Hombres', 1], ['👩 Mujeres', 13]].forEach(([title, first]) => {
       const wrap = el('div', 'editor-group');
       wrap.append(el('span', 'editor-label', title));
@@ -481,7 +499,7 @@
         btn.setAttribute('role', 'radio');
         btn.setAttribute('aria-checked', String(a.pic === pic));
         btn.classList.toggle('selected', a.pic === pic);
-        btn.append(avatarEl({ pic }, 'thumb'), el('span', 'thumb-name', name));
+        btn.append(avatarEl({ pic, fan: 0 }, 'thumb'), el('span', 'thumb-name', name));
         btn.addEventListener('click', () => setAvatar({ pic }));
         grid.append(btn);
       }

@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.48.0 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.49.0 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -567,3 +567,5 @@ Dentro de una sala (sala de espera y todos los juegos) hay un botón redondo �
 **v1.47.0 (avatares):** estilo de película animada 3D: cabeza y ojos más grandes, brillo en los ojos, luz suave en la piel y mejillas.
 
 **v1.48.0 (personajes 3D):** los avatares ahora son una galería de 24 personajes 3D (imágenes generadas con IA, originales).
+
+**v1.49.0 (hinchas):** accesorios opcionales con colores de equipo (sin escudos): gorra, pasamontañas, gorros y sombrero. Cada jugador decide si lo usa.
