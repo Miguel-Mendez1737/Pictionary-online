@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.49.0 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.50.0 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -569,3 +569,5 @@ Dentro de una sala (sala de espera y todos los juegos) hay un botón redondo �
 **v1.48.0 (personajes 3D):** los avatares ahora son una galería de 24 personajes 3D (imágenes generadas con IA, originales).
 
 **v1.49.0 (hinchas):** gorra, gorro, sombrero y pasamontañas del Deportivo Cali (verde y blanco, iniciales DC, sin escudos). Cada jugador decide si lo usa.
+
+**v1.50.0 (portada):** presentación animada en 3D y portada ilustrada estilo videojuego.

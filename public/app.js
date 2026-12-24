@@ -109,7 +109,24 @@
     setTimeout(() => splash.remove(), 500);
   };
   splash.addEventListener('click', hideSplash); // un toque la cierra antes
-  setTimeout(hideSplash, 2400);
+  setTimeout(hideSplash, 3400);
+
+  // Portada: se inclina en 3D siguiendo el dedo, el mouse o el giro del celular.
+  const heroPro = $('#hero-pro');
+  if (heroPro) {
+    const tilt = (x, y) => {
+      heroPro.style.setProperty('--tx', Math.max(-1, Math.min(1, x)).toFixed(3));
+      heroPro.style.setProperty('--ty', Math.max(-1, Math.min(1, y)).toFixed(3));
+    };
+    heroPro.addEventListener('pointermove', (e) => {
+      const r = heroPro.getBoundingClientRect();
+      tilt(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
+    });
+    heroPro.addEventListener('pointerleave', () => tilt(0, 0));
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.gamma !== null && e.beta !== null) tilt(e.gamma / 25, (e.beta - 45) / 25);
+    });
+  }
 
   // ─── Sonido y voz del anunciador (se pueden apagar con 🔊/🔇) ─────────────
   let soundOn = storage.get('pictionary:sound') !== 'off';

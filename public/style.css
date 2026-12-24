@@ -1872,3 +1872,64 @@ html.fiesta-halloween body { box-shadow: inset 0 0 90px rgba(255, 123, 0, .25); 
 
 /* Explosión al comer ficha */
 .pc-boom circle { pointer-events: none; }
+
+/* ═══ 🎬 Presentación y portada estilo videojuego ═══ */
+.pro-splash { background: radial-gradient(120% 80% at 50% 30%, #24306b 0%, #0c1030 55%, #05060f 100%); color: #fff; overflow: hidden; perspective: 900px; }
+.pro-splash .splash-inner { position: relative; z-index: 3; width: 100%; min-width: 0; gap: 10px; animation: none; padding: 0 12px; text-align: center; }
+.stage-lights { position: absolute; inset: -20%; pointer-events: none;
+  background: conic-gradient(from 160deg at 20% 0%, transparent 0 8deg, rgba(120,170,255,.22) 14deg, transparent 24deg), conic-gradient(from 176deg at 80% 0%, transparent 0 8deg, rgba(255,200,90,.22) 14deg, transparent 24deg);
+  animation: lights-sweep 3.2s ease-in-out infinite alternate; }
+@keyframes lights-sweep { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.stage-floor { position: absolute; left: -60%; right: -60%; bottom: -12%; height: 48%; transform: rotateX(68deg); transform-origin: 50% 100%;
+  background: repeating-linear-gradient(90deg, rgba(120,150,255,.35) 0 2px, transparent 2px 60px), repeating-linear-gradient(0deg, rgba(120,150,255,.35) 0 2px, transparent 2px 60px);
+  -webkit-mask-image: linear-gradient(transparent, #000 60%); mask-image: linear-gradient(transparent, #000 60%);
+  animation: floor-run 1.2s linear infinite; }
+@keyframes floor-run { to { background-position: 0 0, 0 60px; } }
+.pro-splash .splash-by { font-size: .8rem; letter-spacing: .34em; text-transform: uppercase; color: #c9d2ff; animation: fade-up .6s .1s both; }
+.pro-logo { margin: 0; display: flex; flex-direction: column; align-items: center; line-height: 1; animation: logo-slam .9s .25s cubic-bezier(.2,.9,.25,1.25) both; }
+.pro-logo-top { font-size: 1rem; font-weight: 900; letter-spacing: .5em; text-transform: uppercase; color: #8fd3ff; }
+.pro-logo-word { position: relative; font-size: clamp(2.4rem, 13.5vw, 5.4rem); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -.03em; padding: 0 .08em; color: #ffd23f;
+  text-shadow: 0 1px 0 #f0b41c, 0 2px 0 #e5a312, 0 3px 0 #d6920c, 0 4px 0 #c47f08, 0 5px 0 #a96a06, 0 6px 0 #8f5705, 0 7px 0 #744604, 0 16px 24px rgba(0,0,0,.55), 0 0 34px rgba(255,190,40,.45); }
+@keyframes logo-slam { from { opacity: 0; transform: translateZ(500px) rotateX(-50deg); } to { opacity: 1; transform: none; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.splash-cast { display: flex; justify-content: center; perspective: 600px; margin: 14px 0 6px; }
+.splash-cast img { --d: calc(var(--i) - 3); width: clamp(44px, 14.5vw, 92px); flex: none; aspect-ratio: 3 / 4; object-fit: cover; margin: 0 -7px; border-radius: 12px; border: 2px solid rgba(255,255,255,.85); box-shadow: 0 10px 22px rgba(0,0,0,.55);
+  transform: translateY(calc(var(--d) * var(--d) * 4px)) rotate(calc(var(--d) * 5deg)); position: relative; z-index: calc(5 - var(--i));
+  animation: cast-in .7s calc(.7s + var(--i) * .09s) backwards cubic-bezier(.2,.9,.3,1.3); }
+.splash-cast img:nth-child(4) { z-index: 9; scale: 1.14; }
+@keyframes cast-in { from { opacity: 0; transform: translateY(70px) rotateY(120deg); } }
+.splash-load { width: min(240px, 60vw); height: 7px; border-radius: 9px; background: rgba(255,255,255,.15); overflow: hidden; margin-top: 16px; }
+.splash-load span { display: block; height: 100%; background: linear-gradient(90deg, #ffd23f, #ff7a45); animation: load 3.2s ease-out both; }
+@keyframes load { from { width: 4%; } to { width: 100%; } }
+
+/* Dados 3D */
+.cube3d { --s: 34px; position: absolute; width: var(--s); height: var(--s); perspective: 300px; z-index: 2; pointer-events: none; animation: cube-float 3.6s ease-in-out infinite; }
+.cube3d-body { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: cube-spin 7s linear infinite; }
+.cube3d i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: calc(var(--s) * .92); line-height: 1; color: #1b1f3a; background: linear-gradient(145deg, #fff, #cfd6ee); border-radius: 6px; }
+.cube3d .f1 { transform: translateZ(calc(var(--s) / 2)); } .cube3d .f6 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.cube3d .f2 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); } .cube3d .f5 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+.cube3d .f3 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); } .cube3d .f4 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+@keyframes cube-spin { to { transform: rotateX(360deg) rotateY(720deg); } }
+@keyframes cube-float { 50% { translate: 0 -12px; } }
+.pro-splash .cube3d { --s: 48px; }
+.pro-splash .c-a { left: 9%; top: 13%; } .pro-splash .c-b { right: 10%; bottom: 14%; animation-delay: -1.8s; }
+
+/* Portada */
+.hero.hero-serious.hero-pro, html.navidad .hero.hero-serious.hero-pro { position: relative; overflow: hidden; padding: 0 0 14px; background: #0c1030; perspective: 900px; --tx: 0; --ty: 0;
+  transform: perspective(900px) rotateY(calc(var(--tx) * 4deg)) rotateX(calc(var(--ty) * -3deg)); transition: transform .25s ease-out; }
+.hero-pro .hero-art { position: relative; aspect-ratio: 3 / 2; overflow: hidden; }
+.hero-pro .hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.08) translate(calc(var(--tx) * -1.6%), calc(var(--ty) * -1.6%)); animation: ken 14s ease-in-out infinite alternate; }
+@keyframes ken { to { scale: 1.07; } }
+.hero-pro .hero-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,30,.6) 0%, transparent 32%, transparent 62%, #0c1030 100%); }
+.hero-pro .brand { position: relative; z-index: 3; margin-top: -34px; padding: 0 12px; }
+.hero-pro .logo-online, html.navidad .hero-pro .logo-online { color: #8fd3ff; }
+.hero-pro .logo-word { font-family: var(--font); text-transform: uppercase; font-size: clamp(2.3rem, 12vw, 3.2rem); font-weight: 900; color: #ffd23f;
+  text-shadow: 0 1px 0 #e5a312, 0 2px 0 #c47f08, 0 3px 0 #a96a06, 0 4px 0 #8f5705, 0 5px 0 #744604, 0 10px 18px rgba(0,0,0,.6); }
+.hero-pro .hero-games { margin-left: 12px; margin-right: 12px; }
+.hero-pro .cube3d { --s: 28px; } .hero-pro .c-a { left: 10px; top: 36px; } .hero-pro .c-b { right: 12px; top: 58px; animation-delay: -1.8s; }
+#screen-register .btn-primary, #screen-register .btn-private { text-transform: uppercase; letter-spacing: .05em; font-weight: 900; border: 0; box-shadow: 0 5px 0 rgba(0,0,0,.28), 0 10px 20px var(--accent-shadow); }
+#screen-register .btn-primary { background: linear-gradient(180deg, #ffd84d, #ff9f1a); color: #3a2300; }
+#screen-register .btn-primary:active, #screen-register .btn-private:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.28); }
+@media (prefers-reduced-motion: reduce) {
+  .stage-lights, .stage-floor, .cube3d, .cube3d-body, .pro-logo, .splash-cast img, .hero-pro .hero-art img { animation: none !important; }
+}

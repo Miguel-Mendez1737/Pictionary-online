@@ -23,14 +23,18 @@
 </head>
 <body>
   <!-- Pantalla de bienvenida -->
-  <div class="splash" id="splash" role="dialog" aria-label="Bienvenida">
+  <div class="splash pro-splash" id="splash" role="dialog" aria-label="Bienvenida">
+    <div class="stage-lights" aria-hidden="true"></div>
+    <div class="stage-floor" aria-hidden="true"></div>
+    <div class="cube3d c-a" aria-hidden="true"><div class="cube3d-body"><i class="f1">⚀</i><i class="f2">⚁</i><i class="f3">⚂</i><i class="f4">⚃</i><i class="f5">⚄</i><i class="f6">⚅</i></div></div><div class="cube3d c-b" aria-hidden="true"><div class="cube3d-body"><i class="f1">⚀</i><i class="f2">⚁</i><i class="f3">⚂</i><i class="f4">⚃</i><i class="f5">⚄</i><i class="f6">⚅</i></div></div>
     <div class="splash-inner">
-      <img class="splash-logo" src="icons/icon-192.png?v=5" alt="" width="96" height="96">
-      <h1 class="splash-name logo" aria-label="Adivina el Garabato">
-        <span class="logo-online" aria-hidden="true">Adivina el</span>
-        <span class="logo-word" data-word="Garabato" aria-hidden="true">Garabato</span>
+      <p class="splash-by"><strong data-app="author">Miguel Mendez</strong> presenta</p>
+      <h1 class="splash-name pro-logo" aria-label="Adivina el Garabato">
+        <span class="pro-logo-top" aria-hidden="true">Adivina el</span>
+        <span class="pro-logo-word" data-word="Garabato" aria-hidden="true">Garabato</span>
       </h1>
-      <p class="splash-by">by <strong data-app="author">Miguel Mendez</strong></p>
+      <div class="splash-cast" aria-hidden="true"><img src="/avatars/p14.jpg" alt="" style="--i:0"><img src="/avatars/p5.jpg" alt="" style="--i:1"><img src="/avatars/p2.jpg" alt="" style="--i:2"><img src="/avatars/p23.jpg" alt="" style="--i:3"><img src="/avatars/p7.jpg" alt="" style="--i:4"><img src="/avatars/p21.jpg" alt="" style="--i:5"><img src="/avatars/p8.jpg" alt="" style="--i:6"></div>
+      <div class="splash-load" aria-hidden="true"><span></span></div>
       <p class="splash-version" data-app="version"></p>
     </div>
   </div>
@@ -41,7 +45,9 @@
     <section id="screen-register" class="screen active" aria-labelledby="register-title">
       <div class="register">
         <!-- Portada sobria: nombre de la app y los juegos disponibles -->
-        <div class="hero hero-serious">
+        <div class="hero hero-serious hero-pro" id="hero-pro">
+          <div class="hero-art" aria-hidden="true"><img src="/art/portada.jpg" alt=""></div>
+          <div class="cube3d c-a" aria-hidden="true"><div class="cube3d-body"><i class="f1">⚀</i><i class="f2">⚁</i><i class="f3">⚂</i><i class="f4">⚃</i><i class="f5">⚄</i><i class="f6">⚅</i></div></div><div class="cube3d c-b" aria-hidden="true"><div class="cube3d-body"><i class="f1">⚀</i><i class="f2">⚁</i><i class="f3">⚂</i><i class="f4">⚃</i><i class="f5">⚄</i><i class="f6">⚅</i></div></div>
           <div class="brand">
             <h1 class="logo" id="register-title" aria-label="Adivina el Garabato">
               <span class="logo-online" aria-hidden="true">Adivina el</span>
