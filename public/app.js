@@ -485,25 +485,30 @@
     const panel = $('#editor-panel');
     const scroll = panel.scrollTop;
     panel.innerHTML = '';
-    const fans = el('div', 'editor-group');
-    fans.append(el('span', 'editor-label', '⚽ Accesorio Atlético Nacional'));
-    const fanGrid = el('div', 'thumb-grid');
-    fanGrid.setAttribute('role', 'radiogroup');
-    fanGrid.setAttribute('aria-label', 'Accesorio de tu equipo');
-    Avatar.FANS.forEach((name, fan) => {
-      if (Avatar.HIDDEN.includes(fan)) return;
-      const btn = el('button', 'thumb');
-      btn.type = 'button';
-      btn.title = name;
-      btn.setAttribute('role', 'radio');
-      btn.setAttribute('aria-checked', String(a.fan === fan));
-      btn.classList.toggle('selected', a.fan === fan);
-      btn.append(avatarEl({ ...a, fan }, 'thumb'), el('span', 'thumb-name', name.replace(' Nacional', '').replace('Pasamontañas', 'Pasam.')));
-      btn.addEventListener('click', () => setAvatar({ fan }));
-      fanGrid.append(btn);
-    });
-    fans.append(fanGrid);
-    panel.append(fans);
+    // Grupos de opciones sobre el personaje elegido: ropa y accesorios por equipo.
+    const options = (title, key, items) => {
+      const wrap = el('div', 'editor-group');
+      wrap.append(el('span', 'editor-label', title));
+      const grid = el('div', 'thumb-grid');
+      grid.setAttribute('role', 'radiogroup');
+      grid.setAttribute('aria-label', title);
+      items.forEach(([value, name]) => {
+        const btn = el('button', 'thumb');
+        btn.type = 'button';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', String(a[key] === value));
+        btn.classList.toggle('selected', a[key] === value);
+        btn.append(avatarEl({ ...a, [key]: value }, 'thumb'), el('span', 'thumb-name', name));
+        btn.addEventListener('click', () => setAvatar({ [key]: value }));
+        grid.append(btn);
+      });
+      wrap.append(grid);
+      panel.append(wrap);
+    };
+    const team = (first, suffix) => [0, 1, 2, 3].map((i) => [first + i, Avatar.FANS[first + i].replace(suffix, '').replace('Pasamontañas', 'Pasam.')]);
+    options('👕 Ropa', 'cloth', Avatar.CLOTHES.map((name, i) => [i, i === 2 ? (a.g === 'm' ? 'Blusa' : 'Camisa') : name]));
+    options('⚽ Deportivo Cali', 'fan', [[0, 'Sin nada'], ...team(1, ' Cali')]);
+    options('⚽ Atlético Nacional', 'fan', team(5, ' Nacional'));
     [['👨 Hombres', 1], ['👩 Mujeres', 13]].forEach(([title, first]) => {
       const wrap = el('div', 'editor-group');
       wrap.append(el('span', 'editor-label', title));
@@ -517,7 +522,7 @@
         btn.setAttribute('role', 'radio');
         btn.setAttribute('aria-checked', String(a.pic === pic));
         btn.classList.toggle('selected', a.pic === pic);
-        btn.append(avatarEl({ pic, fan: 0 }, 'thumb'), el('span', 'thumb-name', name));
+        btn.append(avatarEl({ pic, fan: 0, cloth: 0 }, 'thumb'), el('span', 'thumb-name', name));
         btn.addEventListener('click', () => setAvatar({ pic }));
         grid.append(btn);
       }

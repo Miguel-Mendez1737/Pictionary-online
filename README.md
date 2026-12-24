@@ -574,4 +574,4 @@ Dentro de una sala (sala de espera y todos los juegos) hay un botón redondo �
 
 **v1.51.0 (presentaciones):** al escoger un juego se abre una pantalla en 3D con su título y ambiente propio.
 
-**v1.52.0 (ropa y Nacional):** los 24 personajes visten ropa normal (camisetas, camisas, esqueletos y blusas). Accesorios del Atlético Nacional: gorra, gorro, sombrero y pasamontañas (verde y blanco, iniciales AN, sin escudos). Los del Cali quedan ocultos hasta rehacerlos con la ropa nueva.
+**v1.52.0 (ropa y Nacional):** cada jugador escoge la ropa de su personaje (original, camiseta, camisa o blusa, esqueleto) y la combina con los accesorios del Deportivo Cali (DC) o del Atlético Nacional (AN): gorra, gorro, sombrero y pasamontañas, sin escudos.
