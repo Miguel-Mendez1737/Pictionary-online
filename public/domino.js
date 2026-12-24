@@ -102,7 +102,7 @@ window.DominoGame = function DominoGame(ctx) {
       if (d.playId !== ui.lastPlayId && (k === 0 || k === d.line.length - 1)) span.classList.add('fresh');
       line.append(span);
     });
-    if (d.playId !== ui.lastPlayId && d.line.length) sfx.beep(520, 0.05, 'triangle', 0.04);
+    if (d.playId !== ui.lastPlayId && d.line.length) sfx.noise(0.05, 0.2, 2400);
     ui.lastPlayId = d.playId;
 
     // Estado del turno

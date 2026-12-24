@@ -96,7 +96,7 @@ window.CartasGame = function CartasGame(ctx) {
     topBox.innerHTML = '';
     if (c.top) {
       const t = cardEl(c.top);
-      if (c.playId !== ui.lastPlayId) { t.classList.add('just-played'); sfx.beep(520, 0.05, 'triangle', 0.04); }
+      if (c.playId !== ui.lastPlayId) { t.classList.add('just-played'); sfx.noise(0.08, 0.1, 4200); }
       topBox.append(t);
     }
     ui.lastPlayId = c.playId;

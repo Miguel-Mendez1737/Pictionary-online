@@ -360,6 +360,30 @@
       osc.stop(t + dur + 0.02);
     },
     tick() { this.beep(1400, 0.025, 'square', 0.025); },
+    // Ráfaga de ruido filtrado: golpes de dado y ficha, cartas, aplausos.
+    noise(dur, vol = 0.1, freq = 2000, delay = 0) {
+      const c = this.ctx;
+      if (!soundOn || !c || c.state !== 'running') return;
+      if (!this.buf) {
+        this.buf = c.createBuffer(1, c.sampleRate / 2, c.sampleRate);
+        const data = this.buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+      const t = c.currentTime + delay;
+      const src = c.createBufferSource();
+      const filter = c.createBiquadFilter();
+      const gain = c.createGain();
+      src.buffer = this.buf;
+      filter.type = 'bandpass';
+      filter.frequency.value = freq;
+      gain.gain.setValueAtTime(vol * 2, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(c.destination);
+      src.start(t);
+      src.stop(t + dur + 0.02);
+    },
     win() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this.beep(f, 0.2, 'triangle', 0.07), i * 110)); }
   };
   ['touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, () => {
@@ -1959,7 +1983,7 @@
   // Podio final (lo usan los tres juegos).
   function gameOverCard(room) {
     const box = el('div', 'overlay-card');
-    box.append(el('h2', null, room.resultTitle || '🏆 ¡Fin de la partida!'));
+    box.append(el('div', 'fx-trophy', '🏆'), el('h2', null, room.resultTitle || '🏆 ¡Fin de la partida!'));
     const podium = el('div', 'podium');
     const medals = ['🥇', '🥈', '🥉'];
     [1, 0, 2].forEach((pos) => {
@@ -1998,6 +2022,8 @@
   // ─── Basta y Parchís (cada uno en su propio archivo) ───
   const gameCtx = { $, el, avatarEl, socket, state, toast, vibrate, sfx, speech, announce, isHost, renderPlayerList, gameOverCard, clockText, addFriendButton };
   const bastaUI = window.BastaGame(gameCtx);
+  // Se crea después de que app.js escucha 'room:state', para actuar tras dibujar la pantalla.
+  setTimeout(() => window.GameFX(gameCtx), 0);
   const parchisUI = window.ParchisGame(gameCtx);
   const triviaUI = window.TriviaGame(gameCtx);
   const cartasUI = window.CartasGame(gameCtx);

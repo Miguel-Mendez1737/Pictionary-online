@@ -1817,3 +1817,58 @@ html.navidad #screen-parchis::after {
 
 #cartas .cartas-table { background: radial-gradient(circle at 50% 35%, #7a2e3f, #4a1826); }
 #cartas .cartas-dir { color: #fff; }
+
+/* ─── ✨ Efectos ─── */
+.fx-banner {
+  position: fixed; left: 50%; top: 38%; z-index: 60; pointer-events: none; white-space: nowrap;
+  font-size: clamp(2rem, 11vw, 4rem); font-weight: 900; color: var(--fx);
+  -webkit-text-stroke: 2px #23243a; text-shadow: 0 6px 0 #23243a, 0 10px 24px rgba(0, 0, 0, .4);
+  animation: fx-banner 1.4s ease forwards;
+}
+@keyframes fx-banner {
+  0% { transform: translate(-50%, -50%) scale(.2) rotate(-12deg); opacity: 0; }
+  20% { transform: translate(-50%, -50%) scale(1.15) rotate(3deg); opacity: 1; }
+  30%, 80% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; }
+  100% { transform: translate(-50%, -90%) scale(1); opacity: 0; }
+}
+.fx-confetti { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
+.fx-trophy { font-size: 3.4rem; text-align: center; line-height: 1; animation: fx-trophy 1.6s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(214, 160, 20, .6)); }
+@keyframes fx-trophy { 50% { transform: translateY(-6px) rotate(6deg) scale(1.08); } }
+.podium-col.place-1 .avatar { animation: fx-jump .8s ease-in-out infinite; }
+.podium-col.place-3 .avatar { animation: fx-sad 2.4s ease-in-out infinite; }
+.cartas-rivals li.active .avatar, .seat.active .avatar { animation: fx-nod 1.2s ease-in-out infinite; }
+.seat.happy .avatar { animation: fx-jump .5s ease-in-out 4; }
+.seat.sad .avatar { animation: fx-shake .35s ease-in-out 6; filter: grayscale(.8); }
+@keyframes fx-jump { 40% { transform: translateY(-10px) scale(1.1); } }
+@keyframes fx-nod { 50% { transform: translateY(-3px) rotate(4deg); } }
+@keyframes fx-sad { 50% { transform: translateY(3px) rotate(-7deg); } }
+@keyframes fx-shake { 25% { transform: translateX(-4px) rotate(-8deg); } 75% { transform: translateX(4px) rotate(8deg); } }
+
+/* Reparto */
+.dealing .cartas-hand > *, .dealing .rummi-hand > *, .dealing #domino-hand > * { animation: fx-deal .45s ease backwards; }
+.dealing .cartas-hand > :nth-child(2), .dealing .rummi-hand > :nth-child(2), .dealing #domino-hand > :nth-child(2) { animation-delay: .09s; }
+.dealing .cartas-hand > :nth-child(3), .dealing .rummi-hand > :nth-child(3), .dealing #domino-hand > :nth-child(3) { animation-delay: .18s; }
+.dealing .cartas-hand > :nth-child(4), .dealing .rummi-hand > :nth-child(4), .dealing #domino-hand > :nth-child(4) { animation-delay: .27s; }
+.dealing .cartas-hand > :nth-child(5), .dealing .rummi-hand > :nth-child(5), .dealing #domino-hand > :nth-child(5) { animation-delay: .36s; }
+.dealing .cartas-hand > :nth-child(6), .dealing .rummi-hand > :nth-child(6), .dealing #domino-hand > :nth-child(6) { animation-delay: .45s; }
+.dealing .cartas-hand > :nth-child(n+7), .dealing .rummi-hand > :nth-child(n+7), .dealing #domino-hand > :nth-child(n+7) { animation-delay: .54s; }
+@keyframes fx-deal { from { opacity: 0; transform: translateY(-160px) rotate(-30deg) scale(.6); } }
+
+/* Temporada */
+.fx-season { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 40; }
+.fx-season span { position: absolute; top: -40px; font-size: 1.1rem; opacity: .55; animation: fx-fall linear infinite; }
+.fx-season.navidad span { color: #7fb8e6; }
+.fx-season.halloween span { font-size: 1.4rem; }
+@keyframes fx-fall { to { transform: translate(30px, 110vh) rotate(360deg); } }
+.fx-lights { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-around; border-top: 2px solid #3b5a44; }
+.fx-lights i { width: 7px; height: 10px; border-radius: 50%; background: #ff595e; box-shadow: 0 0 8px 2px currentColor; color: #ff595e; animation: fx-blink 1.4s steps(2) infinite; }
+.fx-lights i:nth-child(4n+2) { background: #ffca3a; color: #ffca3a; animation-delay: .35s; }
+.fx-lights i:nth-child(4n+3) { background: #8ac926; color: #8ac926; animation-delay: .7s; }
+.fx-lights i:nth-child(4n) { background: #4ea8ff; color: #4ea8ff; animation-delay: 1.05s; }
+@keyframes fx-blink { 50% { opacity: .35; } }
+.fx-season.en-parchis span { display: none; }
+html.fiesta-halloween body { box-shadow: inset 0 0 90px rgba(255, 123, 0, .25); }
+@media (prefers-reduced-motion: reduce) { .fx-season span, .fx-lights i, .fx-banner, .fx-trophy { animation: none; } .fx-season span { display: none; } }
+
+/* Explosión al comer ficha */
+.pc-boom circle { pointer-events: none; }

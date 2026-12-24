@@ -2,7 +2,7 @@
 
 Juego interactivo multijugador: dibuja, adivina y suma puntos con tus amigos en tiempo real, cada quien desde su celular.
 
-**by Miguel Mendez** · versión 1.45.0 (la versión se toma de `package.json`)
+**by Miguel Mendez** · versión 1.46.0 (la versión se toma de `package.json`)
 
 Juego de dibujar y adivinar multijugador en tiempo real con **Node.js + Express + Socket.io** y frontend en **HTML5 / CSS / JavaScript vanilla**.
 
@@ -561,3 +561,5 @@ Dentro de una sala (sala de espera y todos los juegos) hay un botón redondo �
 **v1.44.0 (Parchís en 3D):** tablero inclinado con borde de madera, dados en forma de cubo que ruedan, fichas con volumen y sombra que saltan casilla por casilla.
 
 **v1.45.0 (3D):** Dominó, Rummi y ONE con mesa inclinada, fichas y cartas con grosor y animación de volteo.
+
+**v1.46.0 (efectos):** sonidos de dados, fichas, reparto y aplausos; vibración al ser comido; confeti, copa y fuegos al ganar; explosión al comer en Parchís; reparto animado; letreros de jugadas; avatares que celebran; temporadas (Navidad, Año Nuevo, Halloween).

@@ -257,10 +257,34 @@ window.ParchisGame = function ParchisGame(ctx) {
   }
 
   // ─── Fichas ───
+  function eaten(g, [x, y], [ex, ey], seat) {
+    const boom = svg('g', { class: 'pc-boom' });
+    ['#ffca3a', '#ff595e', '#ffffff', seat.color.hex, '#ffca3a', '#ff595e', '#ffffff', seat.color.hex].forEach((c, k) => {
+      const dot = svg('circle', { r: 0.2, fill: c, cx: x, cy: y });
+      boom.append(dot);
+      const a = (k / 8) * Math.PI * 2;
+      dot.animate([{ transform: 'translate(0, 0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * 1.3}px, ${Math.sin(a) * 1.3}px)`, opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'forwards' });
+    });
+    ui.layer.append(boom, g);
+    setTimeout(() => boom.remove(), 700);
+    sfx.noise(0.45, 0.22, 220);
+    if (seat.id === state.me) vibrate([120, 60, 180]);
+    g.style.transition = 'none';
+    const anim = g.animate([
+      { transform: `translate(${x}px, ${y}px) scale(1) rotate(0deg)` },
+      { transform: `translate(${(x + ex) / 2}px, ${(y + ey) / 2 - 2}px) scale(1.7) rotate(360deg)` },
+      { transform: `translate(${ex}px, ${ey}px) scale(1) rotate(720deg)` }
+    ], { duration: 900, easing: 'ease-in-out' });
+    g._anim = anim;
+    anim.onfinish = anim.oncancel = () => { if (g._anim === anim) { g._anim = null; g.style.transition = ''; } };
+  }
+
   // La ficha avanza (o retrocede) saltando casilla por casilla.
   function hop(g, seat, i, from, to, end) {
     if (g._anim) g._anim.cancel();
-    if (from === -1 || to === -1 || !g.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (from === -1 || !g.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // 💥 La comieron: explosión donde estaba y vuela girando a la cárcel.
+    if (to === -1) return eaten(g, pieceCenter(seat.arm, from, i, seat.lanes[i]), end, seat);
     // Índice continuo: -2 es la casilla justo antes de la salida (0).
     const idx = (s) => (s < -1 ? s + 1 : s);
     const a = idx(from);
@@ -278,7 +302,9 @@ window.ParchisGame = function ParchisGame(ctx) {
     }
     g.style.transition = 'none';
     ui.layer.append(g);
-    const anim = g.animate(frames, { duration: Math.min(1800, n * 190), easing: 'linear' });
+    const ms = Math.min(1800, n * 190);
+    for (let k = 1; k <= n; k++) sfx.noise(0.04, 0.14, 2600, (k * ms) / n / 1000);
+    const anim = g.animate(frames, { duration: ms, easing: 'linear' });
     g._anim = anim;
     anim.onfinish = anim.oncancel = () => { if (g._anim === anim) { g._anim = null; g.style.transition = ''; } };
   }
@@ -424,9 +450,9 @@ window.ParchisGame = function ParchisGame(ctx) {
     clearInterval(ui.rollTimer);
     // Los cubos aparecen rodando y al final caen en el número que salió.
     drawDice(final);
+    for (let i = 0; i < 6; i++) sfx.noise(0.035, 0.12, 1800 + Math.random() * 1800, i * 0.11);
     diceBox.querySelectorAll('.die').forEach((d) => d.classList.add('rolling'));
     ui.rollTimer = setInterval(() => {
-      sfx.tick();
       if (++n >= 9) {
         clearInterval(ui.rollTimer);
         ui.rolling = false;
